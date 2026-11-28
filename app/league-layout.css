@@ -1,0 +1,182 @@
+/* League pages use the same type scale, table density and gutters as the design preview. */
+html.league-design { font-size:16px; -webkit-text-size-adjust:100% }
+html.league-design .main-content { box-sizing:border-box }
+.league-design #main-content :where(td,th) { vertical-align:middle }
+.league-design #main-content :where([data-league-page]) :is(th,td) { padding:6px 8px!important; height:auto; line-height:1.3 }
+.league-design #main-content :where([data-league-page]) thead th { font:700 11px/1.25 "Segoe UI",Arial,sans-serif!important; letter-spacing:.035em }
+.league-design #main-content :where([data-league-page]) thead th button { font:inherit!important; min-height:24px!important; padding:2px 0!important; border-radius:0; box-shadow:none!important }
+.league-design #main-content :where([data-league-page]) tbody td { font-size:14px!important }
+.league-design #main-content :where([data-league-page]) :is(.button,.text-button) { min-height:32px!important; padding:5px 10px!important; font:650 13px/1.3 "Segoe UI",Arial,sans-serif!important; border-radius:4px; box-shadow:none }
+.league-design #main-content :where([data-league-page]) :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select) { min-height:34px!important; padding:5px 9px!important; font-size:14px!important; border-radius:4px }
+.league-design #main-content :where([data-league-page]) .card { padding:14px 16px!important; border-radius:5px!important; box-shadow:none }
+.league-design #main-content :where([data-league-page]) .card-header { padding:0 0 10px; margin:0 0 8px; gap:8px }
+.league-design .topbar :is(.utility-action,.live-chip,.command-search,.profile-button,.notification-button) { min-height:29px!important; height:auto; padding:4px 9px!important; font:650 13px/1.3 "Segoe UI",Arial,sans-serif!important; box-shadow:none }
+.league-design .topbar :is(.profile-button,.notification-button) { min-width:29px }
+.league-design .nav-list :is(.nav-item,.league-menu-trigger) { min-height:36px!important; font:650 clamp(12px,1vw,16px)/1.3 "Segoe UI",Arial,sans-serif!important }
+.league-design #main-content .league-front :is(.feature.panel,.stand.panel,.leader.panel) { padding:0!important; border-radius:4px!important }
+.league-design #main-content .league-front .stand :is(th,td) { padding:2px 6px!important; font-size:13px!important }
+.league-design #main-content .league-front .stand th { font-size:10px!important }
+.league-design #main-content .league-front .stand th button { min-height:0!important }
+.league-design #main-content .league-front .leader-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+.league-design #main-content .league-front .leader { overflow:hidden }
+.league-design #main-content .league-front .leader table { width:100%; table-layout:fixed; min-width:0;border-collapse:collapse }
+.league-design #main-content .league-front .leader :is(th,td) { box-sizing:border-box; text-align:right; padding:4px!important; height:auto; line-height:1.25; font-variant-numeric:tabular-nums }
+.league-design #main-content .league-front .leader th { font:700 10px/1.25 "Segoe UI",Arial,sans-serif!important; text-transform:uppercase; letter-spacing:.015em }
+.league-design #main-content .league-front .leader td { font-size:13px!important }
+.league-design #main-content .league-front .leader :is(th,td):first-child { width:8%; }
+.league-design #main-content .league-front .leader :is(th,td):nth-child(2) { width:39%; text-align:left }
+.league-design #main-content .league-front .leader :is(th,td):nth-child(3) { width:12%; text-align:center }
+.league-design #main-content .league-front .leader th button { display:inline-flex; align-items:center; justify-content:inherit; gap:1px; min-width:0!important; min-height:18px!important; padding:0!important; margin:0; font:inherit!important; letter-spacing:inherit; text-transform:inherit; color:inherit; border:0; box-shadow:none; background:transparent }
+.league-design #main-content .league-front .leader th button::after { font-size:8px; line-height:1 }
+.league-design #main-content .league-front .leader th[aria-sort] { color:var(--fhq-action); box-shadow:inset 0 -2px var(--fhq-action) }
+.league-design #main-content .league-front .leader td .league-player-link { display:inline; min-width:0; min-height:0!important; padding:0!important; font:650 13px/1.25 "Segoe UI",Arial,sans-serif!important; white-space:normal; overflow-wrap:anywhere; text-align:inherit }
+.league-design #main-content .live-leaderboard-card.card { padding:0!important; overflow:hidden }
+.league-design #main-content .live-leaderboard-card>.card-header { margin:0; padding:10px 14px }
+.league-design #main-content .live-leaderboard-card th { font:700 11px/1.25 "Segoe UI",Arial,sans-serif!important }
+.league-design #main-content .live-leaderboard-card :is(td,th) { text-align:right; padding:6px 10px!important; font-variant-numeric:tabular-nums }
+.league-design #main-content .live-leaderboard-card :is(td,th):nth-child(2) { text-align:left }
+.league-design #main-content .live-leaderboard-card :is(td,th):nth-child(3),.league-design #main-content .live-leaderboard-card :is(td,th):nth-child(4) { text-align:center }
+.league-design #main-content .live-leaderboard-card th button { display:inline-flex; width:auto; min-height:21px!important; font:inherit!important; padding:0!important; color:inherit; background:transparent; border:0 }
+.league-design #main-content .live-leaderboard-card th[aria-sort] { color:var(--fhq-action); box-shadow:inset 0 -2px var(--fhq-action) }
+.league-design #main-content .live-leaderboard-card .stats-team-cell { display:inline-flex; justify-content:center; align-items:center; gap:5px }
+.league-design #main-content .live-leaderboard-card .stats-player-link { min-height:0!important; padding:0!important; font:650 14px/1.3 "Segoe UI",Arial,sans-serif!important }
+
+/* Both clubs share a single composition. Only the right-hand photograph is reflected. */
+.league-design #main-content .league-front .hero { background:linear-gradient(105deg,#131e31 24%,#344051 70%,#28374a); }
+.league-design #main-content .matchup-faceoff { position:absolute; inset:0 0 0 auto; width:70%; z-index:-2; display:flex; justify-content:center; align-items:flex-end; overflow:hidden; container-type:size }
+.league-design #main-content .matchup-helmet { position:relative; display:block; width:min(51cqw,116cqh); aspect-ratio:480/449; flex:none }
+.league-design #main-content .matchup-helmet-photo { position:absolute; inset:0; background-repeat:no-repeat }
+.league-design #main-content .matchup-helmet:last-child .matchup-helmet-photo { transform:scaleX(-1) }
+.league-design #main-content .league-front .hero .matchup-decal { position:absolute; inset:28% auto auto 35%; z-index:1; width:24%; height:23%; object-fit:contain; object-position:center; opacity:.96; border-radius:0; background:transparent; filter:none; transform:translate(-50%,-50%) rotate(-7deg) }
+.league-design #main-content .league-front .hero .matchup-helmet:last-child .matchup-decal { left:65%; transform:translate(-50%,-50%) rotate(7deg) }
+
+/* Trade Center uses the editorial tab strip in both palettes. */
+.league-design #main-content .league-trade-tabs { display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; padding:0; margin:0 0 14px; border:0; border-bottom:1px solid var(--fhq-border); border-radius:0; background:transparent; box-shadow:none }
+.league-design #main-content .league-trade-tabs button { display:inline-flex; align-items:center; gap:5px; padding:7px 10px!important; min-height:32px!important; border:0; border-bottom:3px solid transparent; border-radius:0; background:transparent!important; color:var(--fhq-secondary); font:650 14px/1.25 "Segoe UI",Arial,sans-serif!important; box-shadow:none }
+.league-design #main-content .league-trade-tabs button:is(:hover,:focus-visible,[aria-current]) { border-bottom-color:var(--fhq-action); color:var(--fhq-action) }
+.league-design #main-content .league-trade-tabs b { min-width:1.3em; padding:1px 4px; border-radius:3px; text-align:center; font-size:11px; color:var(--fhq-secondary); background:var(--fhq-header) }
+
+/* The commissioner workspace contains the production controls, forms and workflows. */
+#main-content #league-commish { color:var(--fhq-text); min-width:0 }
+#main-content #league-commish :is(.hq-heading,.hq-section-title,.hq-publishbar,.hq-card-head) { display:flex; justify-content:space-between; align-items:center; gap:8px 16px; flex-wrap:wrap }
+#main-content #league-commish .hq-heading h1 { font:700 clamp(34px,3.5vw,52px)/1.05 Georgia,serif!important; letter-spacing:-.045em; margin:5px 0 16px }
+#main-content #league-commish .hq-section-title { margin:22px 0 14px }
+#main-content #league-commish .hq-section-title h2 { font:700 clamp(24px,2.2vw,34px)/1.1 Georgia,serif!important; letter-spacing:-.035em; margin:0 }
+#main-content #league-commish :is(.hq-breadcrumb,.hq-season) { color:var(--fhq-secondary); font-size:13px }
+#main-content #league-commish .hq-season b { display:block; text-align:right; color:var(--fhq-text); font-size:20px }
+#main-content #league-commish :is(.hq-link,.hq-heading a,.hq-card-head a) { font-weight:650; color:var(--fhq-action); text-decoration:none }
+#main-content #league-commish :is(.hq-link,.hq-heading a,.hq-card-head a):hover { text-decoration:underline }
+#main-content #league-commish .hq-link { padding:2px 0!important; font-size:14px!important; border:0; background:transparent; min-height:24px!important; text-align:left }
+#main-content #league-commish :is(.hq-topnav,.segmented-tabs) { position:static; display:flex!important; justify-content:flex-start; align-items:stretch; flex-wrap:wrap; width:100%; min-width:0; gap:2px; margin:0; padding:0!important; border:0!important; border-block:1px solid var(--fhq-border)!important; border-radius:0!important; box-shadow:none!important; background:var(--fhq-panel)!important }
+#main-content #league-commish :is(.hq-topnav,.segmented-tabs) button { flex:0 0 auto; width:auto; white-space:nowrap; min-height:34px!important; padding:10px 15px 8px!important; font:650 15px/1.3 "Segoe UI",Arial,sans-serif!important; color:var(--fhq-text)!important; background:transparent!important; border:0!important; border-bottom:3px solid transparent!important; border-radius:0!important; box-shadow:none!important }
+#main-content #league-commish :is(.hq-topnav,.segmented-tabs) button:is(.is-active,[aria-current],:focus-visible) { color:var(--fhq-action)!important; background:var(--fhq-hover)!important; border-bottom-color:var(--fhq-action)!important }
+#main-content #league-commish :is(.hq-topnav,.segmented-tabs) button:hover { background:var(--fhq-header)!important }
+#main-content #league-commish .hq-topnav button :is(svg,small) { display:none }
+#main-content #league-commish .hq-body { padding:0; background:transparent; min-width:0 }
+#main-content #league-commish .hq-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); border:1px solid var(--fhq-border); border-top:2px solid var(--fhq-rule); background:var(--fhq-panel); margin-bottom:16px }
+#main-content #league-commish .hq-metrics button { text-align:left; padding:12px 16px!important; min-width:0; margin:0; border:0; border-radius:0; color:var(--fhq-text); background:transparent; box-shadow:none }
+#main-content #league-commish .hq-metrics button+button { border-left:1px solid var(--fhq-border) }
+#main-content #league-commish .hq-metrics button:hover { background:var(--fhq-header) }
+#main-content #league-commish .hq-metrics span { display:block; font:400 12px/1.4 "Segoe UI",Arial,sans-serif; color:var(--fhq-secondary) }
+#main-content #league-commish .hq-metrics strong { display:block; font:700 clamp(20px,1.7vw,27px)/1.2 Georgia,serif }
+#main-content #league-commish .hq-grid { display:grid; grid-template-columns:minmax(0,1.55fr) minmax(265px,1fr); gap:16px; align-items:start }
+#main-content #league-commish .hq-grid>div { display:block; min-width:0 }
+#main-content #league-commish .hq-directory-top { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.5fr); gap:16px }
+#main-content #league-commish :is(.hq-card,.card,.commissioner-command-panel,.commissioner-archive-card,.commissioner-invite-card,.commissioner-directory-panel,.rules-category,.commissioner-feature-panel,.ownership-dialog,.commissioner-counter-grid>div,.commissioner-operation-health,.hq-publishbar) { box-sizing:border-box; min-width:0; color:var(--fhq-text)!important; background:var(--fhq-panel)!important; border:1px solid var(--fhq-border)!important; border-radius:4px!important; box-shadow:none!important; padding:16px 18px!important; margin:0 0 14px }
+#main-content #league-commish :is(.hq-card,.card,.commissioner-directory-panel,.commissioner-archive-card,.commissioner-command-panel,.commissioner-invite-card,.rules-category,.commissioner-feature-panel) :is(h2,h3) { font:700 22px/1.15 Georgia,serif!important; letter-spacing:-.035em; margin:0 0 10px; color:var(--fhq-text) }
+#main-content #league-commish .hq-body p { color:var(--fhq-secondary); font:400 14px/1.45 "Segoe UI",Arial,sans-serif!important; margin:6px 0 10px }
+#main-content #league-commish .hq-body :is(.eyebrow,small) { color:var(--fhq-secondary) }
+#main-content #league-commish :is(.hq-facts,.hq-switch-list) { margin:8px 0 14px }
+#main-content #league-commish :is(.hq-facts>div,.hq-switch-list>label) { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--fhq-border); padding:8px 0; font:400 14px/1.4 "Segoe UI",Arial,sans-serif }
+#main-content #league-commish .hq-facts dt { color:var(--fhq-secondary) }
+#main-content #league-commish .hq-facts dd { margin:0; text-align:right; font-weight:650 }
+#main-content #league-commish .hq-body :is(input[type=checkbox],input[type=radio]) { accent-color:var(--fhq-action); width:16px; height:16px; min-height:0!important; padding:0!important; margin:0; flex-shrink:0 }
+#main-content #league-commish :is(.hq-actions,.ea-direct-actions,.madden-step-actions,.commissioner-invite-copy,.ea-direct-paths) { display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin:8px 0 }
+#main-content #league-commish .ea-direct-paths { width:auto; padding:0!important; background:transparent!important; border:0; box-shadow:none }
+#main-content #league-commish :is(.button,.ea-direct-paths button,.rules-order-actions button,.rules-format-toolbar button) { font:650 13px/1.3 "Segoe UI",Arial,sans-serif!important; min-height:32px!important; padding:6px 10px!important; background:var(--fhq-header)!important; color:var(--fhq-text)!important; border:1px solid var(--fhq-border)!important; border-radius:4px!important; box-shadow:none!important }
+#main-content #league-commish :is(.button--primary,.ea-direct-paths button[aria-pressed=true]) { background:var(--fhq-action)!important; color:var(--fhq-on-action)!important; border-color:var(--fhq-action)!important }
+#main-content #league-commish .ea-direct-paths button[aria-pressed=true] { background:var(--fhq-hover)!important; color:var(--fhq-action)!important }
+#main-content #league-commish .button--danger { color:var(--danger)!important; border-color:var(--danger)!important }
+#main-content #league-commish button:disabled { opacity:.55 }
+#main-content #league-commish :is(button,summary,a,input,select,textarea):focus-visible,.league-design .league-trade-tabs button:focus-visible { outline:2px solid var(--fhq-action); outline-offset:2px }
+#main-content #league-commish .hq-export,#main-content #league-commish .hq-import>.commissioner-command-import { padding:0!important; margin:0; border:0!important; border-radius:0; background:transparent!important; box-shadow:none }
+#main-content #league-commish .hq-import>.commissioner-command-import { margin-top:14px; border-top:1px solid var(--fhq-border)!important; padding-top:8px!important }
+#main-content #league-commish .ea-direct-content { padding:0; background:transparent }
+#main-content #league-commish .hq-body summary { color:var(--fhq-action); font:650 14px/1.35 "Segoe UI",Arial,sans-serif!important; cursor:pointer; padding:5px 0 }
+#main-content #league-commish .hq-body details { margin:8px 0 }
+#main-content #league-commish :is(.ea-direct-complete,.ea-direct-collection,.ea-direct-recovery,.commissioner-import-recovery,.commissioner-season-opening,.commissioner-import-detail-note,.ea-direct-notice,.ea-direct-export-complete) { padding:9px 12px; color:var(--fhq-text); background:var(--fhq-header)!important; border:1px solid var(--fhq-border); border-left:3px solid var(--fhq-action); border-radius:4px; box-shadow:none }
+#main-content #league-commish .hq-body .ea-direct-complete h3 { font-size:17px!important }
+#main-content #league-commish .hq-body :is(input:not([type=checkbox],[type=radio],[type=file],[type=range]),select,textarea,[contenteditable=true]) { color:var(--fhq-text)!important; background:var(--fhq-panel)!important; border-color:var(--fhq-border)!important; border-radius:4px!important; padding:6px 8px!important; box-shadow:none }
+#main-content #league-commish .hq-body :is(.hq-worklist,.league-source-options) { padding:0; list-style:none; margin:0 }
+#main-content #league-commish .hq-worklist li { display:flex; gap:10px; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--fhq-border) }
+#main-content #league-commish .hq-worklist li:last-child { border:0 }
+#main-content #league-commish .hq-worklist small { font-size:12px; text-align:right }
+#main-content #league-commish :is(.commissioner-roster-control,.commissioner-trade-quick-management,.commissioner-roster-control>div,.commissioner-roster-control__actions) { background:transparent!important; min-height:0; border:0!important; box-shadow:none; border-radius:0; padding:0!important; margin:6px 0 }
+#main-content #league-commish .hq-operations :is(.button,.text-button) { margin:2px 3px 2px 0 }
+#main-content #league-commish :is(.commissioner-teams-workspace,.commissioner-controls-page,.commissioner-control-stack,.commissioner-controls-canvas,.rules-editor-shell,.rules-category-list,.commissioner-import-followups) { padding:0; background:transparent!important; box-shadow:none; border:0 }
+#main-content #league-commish :is(.commissioner-invite-icon,.commissioner-feature-icon,.rules-category-index) { display:none }
+#main-content #league-commish :is(.commissioner-invite-card,.rules-category,.rules-category-head,.rules-section-head) { display:block }
+#main-content #league-commish .commissioner-invite-copy input { width:auto; min-width:0; flex:1 1 150px }
+#main-content #league-commish .hq-table-scroll { max-width:100%; overflow:auto }
+#main-content #league-commish .hq-team-table { width:100%; border-collapse:collapse }
+#main-content #league-commish .hq-franchise {display:inline-flex;gap:7px;align-items:center}
+#main-content #league-commish .hq-franchise img { width:26px; height:22px; object-fit:contain }
+#main-content #league-commish .hq-team-table :is(th,td) { text-align:left }
+#main-content #league-commish :is(.segmented-tabs,.commissioner-counter-grid) { margin-bottom:12px }
+#main-content #league-commish .segmented-tabs button { font-size:13px!important; padding:7px 11px!important }
+#main-content #league-commish :is(.league-source-option,.commissioner-feature-grid>*,.rules-section,.rules-rich-editor,.rules-toolbar,.commissioner-pending-member-row,.trade-setting-field,.free-trade-rule-card,.gotw-matchup-option,.trade-rule-toggle,.projection-team-row,.commissioner-import-detail-grid>div,.ownership-section,.league-source-selector__footer,.control-note) { background:var(--fhq-panel)!important; color:var(--fhq-text)!important; border-color:var(--fhq-border)!important; box-shadow:none; border-radius:4px }
+#main-content #league-commish .league-source-options { display:grid; grid-template-columns:1fr; gap:4px }
+#main-content #league-commish .league-source-option { padding:6px 8px!important; min-height:0; text-align:left }
+#main-content #league-commish .league-source-option.is-selected { border-color:var(--fhq-action)!important; background:var(--fhq-hover)!important }
+#main-content #league-commish .commissioner-controls-canvas .card-header { background:transparent!important; color:var(--fhq-text); border-color:var(--fhq-border); padding:0 0 8px }
+#main-content #league-commish .rules-category-head,.hq-publishbar .hq-actions {display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#main-content #league-commish .rules-category-head input { flex:1 1 160px; min-width:0 }
+#main-content #league-commish .rules-section-head { display:flex; align-items:center; flex-wrap:wrap; gap:6px }
+#main-content #league-commish :is(.trade-setting-grid,.discord-channel-routing__grid) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(165px,100%),1fr)); gap:8px 12px }
+#main-content #league-commish .hq-body fieldset { min-width:0; border:1px solid var(--fhq-border); border-radius:4px }
+@media(max-width:1150px) {
+  .league-design #main-content .league-front .leader-grid { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@media(max-width:760px) {
+  #main-content #league-commish :is(.hq-grid,.hq-directory-top) { grid-template-columns:minmax(0,1fr); gap:0 }
+  #main-content #league-commish .hq-topnav button { font-size:13px!important; padding:7px 9px!important }
+  #main-content #league-commish .hq-metrics { grid-template-columns:repeat(2,minmax(0,1fr)) }
+  #main-content #league-commish .hq-metrics button:nth-child(n+3) { border-top:1px solid var(--fhq-border) }
+  #main-content #league-commish .hq-metrics button:nth-child(3) {border-left:0}
+  #main-content #league-commish .hq-worklist li { align-items:start; flex-wrap:wrap }
+  #main-content #league-commish .hq-card { padding:12px!important }
+  #main-content #league-commish .hq-heading h1 {margin-bottom:10px}
+  .league-design #main-content .matchup-faceoff { width:90% }
+}
+@media(max-width:590px) {
+  .league-design #main-content .league-front .leader-grid { grid-template-columns:1fr }
+  .league-design #main-content .league-front .hero:after { background:linear-gradient(0deg,#101d31 1%,#101d3199 39%,transparent 68%) }
+  .league-design #main-content .matchup-faceoff { width:100%; align-items:flex-start }
+  .league-design #main-content .matchup-helmet { width:min(52cqw,85cqh) }
+}
+
+#main-content #league-commish .hq-body,#main-content #league-commish .hq-export,#main-content #league-commish .ea-direct-content { display:block; }
+#main-content #league-commish .hq-grid>div { grid-column:auto!important; grid-row:auto!important; align-self:start; }
+#main-content #league-commish .hq-heading {min-height:0; padding:0; }
+#main-content #league-commish .hq-import>.commissioner-command-import { display:block }
+#main-content #league-commish .league-source-options { grid-template-columns:1fr!important }
+#main-content #league-commish .league-source-option { display:flex; gap:8px; align-items:center; justify-content:space-between }
+#main-content #league-commish .league-source-option__icon,#main-content #league-commish .league-source-option__content small { display:none }
+#main-content #league-commish .league-source-option__content { display:grid; gap:2px; color:var(--fhq-text) }
+#main-content #league-commish .league-source-option__content>span { color:var(--fhq-secondary); font-size:12px }
+#main-content #league-commish .league-source-option__status { color:var(--fhq-secondary); background:transparent }
+#main-content #league-commish .hq-switch-list input { appearance:auto }
+@media(max-width:760px) {
+  #main-content #league-commish .hq-team-table [data-open-ownership],
+  #main-content #league-commish .hq-import .button { min-height:44px!important }
+  #main-content #league-commish :is(.hq-import,.hq-grid,.hq-grid>div) {max-width:100%;min-width:0}
+}
+
+#main-content #league-commish .commissioner-trade-reset-controls { display:block; padding:0; margin:6px 0; color:var(--fhq-text); background:transparent; border:0; box-shadow:none }
+#main-content #league-commish .commissioner-trade-reset-controls small {display:block;color:var(--fhq-secondary);margin:3px 0 7px}
+#main-content #league-commish .loadout-ability { padding:12px; border:1px solid var(--fhq-border); border-radius:4px; background:var(--fhq-panel); color:var(--fhq-text) }
+#main-content #league-commish .loadout-ability details { border-color:var(--fhq-border) }
+#main-content .live-leaderboard-card th[aria-sort] [data-live-stats-sort] span { font-size:0 }
+#main-content .live-leaderboard-card th[aria-sort] [data-live-stats-sort] span::after { font-size:10px }
+#main-content .live-leaderboard-card th[aria-sort=ascending] [data-live-stats-sort] span::after { content:'▲' }
+#main-content .live-leaderboard-card th[aria-sort=descending] [data-live-stats-sort] span::after { content:'▼' }

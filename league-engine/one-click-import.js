@@ -58,7 +58,7 @@
       action:'Check the selected league. Ask a league owner to verify your role in People & Teams.',button:null};
     if(code==='EA_SEASON_MISMATCH'||/prepared season.*(?:still reporting|does not match)|season.*(?:mismatch|do not match)/i.test(message))return{...shared,
       title:'Confirm the new season before importing',summary:message,
-      action:'Check the year and phase in Madden. If Madden has advanced but FHQ has not, verify the completed FHQ season and use Archive Season once. If FHQ already prepared the new year, do not archive again. When the seasons match, use Import Season Schedule in Step 2, then Collect League Update in Step 3, Refresh in Step 4, and Import Latest Export in Step 5. Reconnecting EA will not fix a season mismatch. If it returns, copy the support details.',
+      action:'Check the year and phase in Madden. If Madden has advanced but FHQ has not, verify the completed FHQ season and use Archive Season once. If FHQ already prepared the new year, do not archive again. When the seasons match, use Import Season Schedule, then Collect League Update, Refresh, and Import Latest Export. Reconnecting EA will not fix a season mismatch. If it returns, copy the support details.',
       button:'refresh',label:'Refresh Export Readiness'};
     if(phase==='readiness')return{...shared,title:'Import readiness could not be checked',
       summary:'FHQ could not refresh the import controls. Saved exports and live league data are unchanged.',
@@ -693,19 +693,17 @@
     const threadLabel=threadSync?.reviewRequired?'Needs review':['failed','partial'].includes(threadSync?.status)?'Needs attention':['complete','completed'].includes(threadSync?.status)?'Ready':threadSync?.status==='not-required'?'Not required':threadSync?.scheduled?'Running':'Pending';
     const connectionService=exportUrlService();
     return `<section class="commissioner-command-panel commissioner-command-import" data-compact-import-panel aria-label="Import collected Madden data">
-      <header><div></div><span class="pill pill--${live||latestExportLive?'success':run?.status==='failed'?'danger':exportStatus==='ready'?'success':'neutral'}">${esc(live||latestExportLive?'Live':exportStatusLabel)}</span></header>
-      <div class="commissioner-import-steps">
-        <section><span class="eyebrow">Step 4 · Refresh</span><button class="button button--ghost" data-refresh-companion-import ${busy||connection.busy?'disabled':''}>Refresh</button></section>
-        <section><span class="eyebrow">Step 5 · Import</span><button class="button button--primary" data-import-latest-export data-import-in-place ${runDisabled?'disabled':''}>${esc(runLabel)}</button></section>
-      </div>
+      <dl class="hq-facts hq-import-summary"><div><dt>Latest snapshot</dt><dd>${esc(state?.activeSnapshotPeriod?.stage==='offseason'?'Offseason':state?.activeSnapshotWeek!=null?'Week '+state.activeSnapshotWeek:latestExport.activeSnapshotWeek!=null?'Week '+latestExport.activeSnapshotWeek:'Awaiting import')}</dd></div><div><dt>Latest export</dt><dd>${esc(live||latestExportLive?'Live':exportStatusLabel)}</dd></div></dl>
+      <div class="hq-actions"><button class="button button--primary" data-import-latest-export data-import-in-place ${runDisabled?'disabled':''}>${esc(runLabel)}</button><button class="button button--ghost" data-refresh-companion-import ${busy||connection.busy?'disabled':''}>Refresh</button></div>
       ${run?.status==='running'||run?.status==='failed'?`<div class="commissioner-command-import__progress" aria-live="polite"><div><span><small>CURRENT STEP</small><strong>${esc(phaseLabel(activePhase))}</strong></span><b>${phaseProgress}%</b></div><div class="commissioner-import-progress-track" role="progressbar" aria-label="${esc(phaseLabel(activePhase))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${phaseProgress}"><span style="width:${phaseProgress}%"></span></div></div>`:''}
       ${seasonOpeningControls()}
+      <details class="commissioner-import-details"><summary>View latest import details</summary>
       <div class="commissioner-import-glance" aria-label="Latest import summary">
         <span><small>Live week</small><strong>${esc(state?.activeSnapshotPeriod?.stage==='offseason'?'Offseason':state?.activeSnapshotWeek??latestExport.activeSnapshotWeek??'—')}</strong></span>
         <span><small>Captured week</small><strong>${esc(coverage.currentPeriod?.stage==='preseason'?('Preseason Week '+coverage.currentPeriod.week):coverage.nonPlayingPeriod?'Offseason':coverage.currentWeek??latestExport.capturedWeek??'—')}</strong></span>
         <span><small>Latest export</small><strong>${esc(dateLabel(latestExport.receivedAt||source?.generatedAt))}</strong></span>
       </div>
-      <details class="commissioner-import-details"><summary>View latest import details</summary><div class="commissioner-import-detail-grid">
+<div class="commissioner-import-detail-grid">
         <span><small>Season</small><strong>${esc(source?.season?.seasonYear??'—')}</strong></span>
         <span><small>Teams</small><strong>${countLabel(resultCounts.teams??source?.counts?.teams??latestExport.counts?.teams)}</strong></span>
         <span><small>Rostered players</small><strong>${countLabel(resultCounts.rosteredPlayers??resultCounts.players??source?.counts?.rosteredPlayers??latestExport.counts?.rosteredPlayers)}</strong></span>

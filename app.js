@@ -973,7 +973,7 @@
     const ranked=livePlayers.filter(p=>Number.isFinite(p.stats[category]?.[metric]))
       .sort((a,b)=>b.stats[category][metric]-a.stats[category][metric]||a.name.localeCompare(b.name)).slice(0,10);
     if(direction==='asc')ranked.reverse();
-    return `<article class="panel leader"><h3>${title}</h3><table aria-label="${title} leaders"><thead><tr><th>#</th><th>Player</th><th>TM</th>${tabs.map(([key,label])=>`<th${key===metric?` aria-sort="${direction==='asc'?'ascending':'descending'}"`:''}><button type="button" data-home-leader-category="${category}" data-home-leader-metric="${key}">${label}</button></th>`).join('')}</tr></thead><tbody>${ranked.map((p,i)=>`<tr><td>${direction==='asc'?ranked.length-i:i+1}</td><td><button class="league-player-link" data-player-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button></td><td>${escapeHtml(teamMap.get(p.teamId)?.abbr||'FA')}</td>${tabs.map(([key])=>`<td${key===metric?' class="ranked-stat"':''}>${p.stats[category]?.[key]==null?'—':formatStatValue(key,p.stats[category][key])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${tabs.length+3}">No statistics available.</td></tr>`}</tbody></table></article>`;
+    return `<article class="panel leader"><h3>${title}</h3><table aria-label="${title} leaders"><thead><tr><th>#</th><th>Player</th><th>TM</th>${tabs.map(([key,label])=>`<th${key===metric?` aria-sort="${direction==='asc'?'ascending':'descending'}"`:''}><button type="button" data-home-leader-category="${category}" data-home-leader-metric="${key}" aria-label="Rank ${escapeHtml(title)} by ${escapeHtml(label)}">${({Yards:'YDS',Fumbles:'FUM',Sacks:'SCK',TDs:'TD',INTs:'INT',TKLs:'TKL',Rec:'REC'})[label]||label}</button></th>`).join('')}</tr></thead><tbody>${ranked.map((p,i)=>`<tr><td>${direction==='asc'?ranked.length-i:i+1}</td><td><button class="league-player-link" data-player-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button></td><td>${escapeHtml(teamMap.get(p.teamId)?.abbr||'FA')}</td>${tabs.map(([key])=>`<td${key===metric?' class="ranked-stat"':''}>${p.stats[category]?.[key]==null?'—':formatStatValue(key,p.stats[category][key])}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${tabs.length+3}">No statistics available.</td></tr>`}</tbody></table></article>`;
   }
 
   function renderLiveState(title,copy,tone='neutral') {
@@ -1110,7 +1110,7 @@
       const topUnit=(teamId,type)=>teamPlayers(teamId).filter(player=>type==='offense'?offensePositions.includes(player.position):defenseSet.has(player.position)).slice(0,3);
       const performers=gameSummary.gameSummaryPerformers({...featured,season:snapshot.season_year??seasonContext.season},statRows,playerRows);
       const period=canonicalScheduleLabel(featured);
-      const image=window.FranchiseHQDesign.matchupArt(away.abbr,home.abbr);
+      const helmets=[away,home].map(team=>window.FranchiseHQDesign.matchupHelmet(team.abbr)).join('');
       const teamSection=team=>{
         const unit=(label,list)=>`<section class="unit"><div class="unit-title"><span>${label}</span><span>OVR</span></div><dl>${list.map(p=>`<div><dt><button class="league-player-link" data-player-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button><small>${escapeHtml(p.position)}</small></dt><dd>${p.overall}</dd></div>`).join('')}</dl></section>`;
         const finals=(performers[String(team.id)]||[]).map(p=>`<div><dt>${escapeHtml(p.name)}<small>${escapeHtml(p.label)}</small></dt><dd>${escapeHtml(p.detail)}</dd></div>`).join('');
@@ -1120,7 +1120,7 @@
       pageContent.innerHTML=`<div class="league-front">
         <section class="week"><div class="section-line"><h2>${escapeHtml(seasonContext.label)} · Week ${escapeHtml(currentWeek)} matchups</h2><div class="arrows"><button type="button" data-ribbon-shift="-1" aria-label="Earlier matchups">‹</button><button type="button" data-ribbon-shift="1" aria-label="Later matchups">›</button></div></div>
           <div id="games" class="week-ribbon" aria-label="Week matchups">${availableGames.map(game=>`<button class="tile" type="button" data-feature-game="${escapeHtml(game.id)}" aria-pressed="${String(game.id)===String(featured.id)}"><small>${escapeHtml(canonicalScheduleLabel(game))} · ${game.completed?'Final':'Scheduled'}</small>${tileTeam(game.away,game.completed?game.awayScore:recordForTeam(game.away))}${tileTeam(game.home,game.completed?game.homeScore:recordForTeam(game.home))}</button>`).join('')}</div></section>
-        <div class="gameday"><section class="feature panel"><div class="hero"><img class="matchup-photo" src="${image}" alt="">
+        <div class="gameday"><section class="feature panel"><div class="hero"><div class="matchup-faceoff" aria-hidden="true">${helmets}</div>
           <span class="kicker">${hasOfficialFeaturedGame&&String(featured.id)===String(officialFeaturedGameId)?'★ Game of the Week':'Featured Matchup'}</span><div class="hero-text"><p class="location">${escapeHtml(away.city)} at ${escapeHtml(home.city)}</p><h2>${escapeHtml(away.name)} ${featured.completed?`${featured.awayScore??'—'} · `:'at '}${escapeHtml(home.name)}${featured.completed?' '+(featured.homeScore??'—'):''}</h2><p>${escapeHtml(period)}</p></div></div>
           <div class="team-panels">${teamSection(away)}${teamSection(home)}</div><div class="feature-actions"><button type="button" class="text-button" data-game-id="${escapeHtml(featured.id)}">${featured.completed?'Box score':'Matchup preview'} ›</button></div></section>
           <aside class="standings">${renderLiveConferenceSnapshot('AFC',standings,teamMap)}${renderLiveConferenceSnapshot('NFC',standings,teamMap)}</aside></div>
@@ -7301,12 +7301,13 @@ function canonicalPlayerDashboardStats(playerId='') {
       </article>`;
     }).join('')}</div>`:'';
 
-    const headers=['RK','Player','Team',...columns.map(([label])=>label)];
+    const headers=['RK','Player','Pos','Team',...columns.map(([label])=>label)];
     const tableRows=list.map((entry,index)=>{
       const team=matchupTeam(entry.teamId);
       return [
         index+1,
-        {html:`<button type="button" class="stats-player-link" data-roster-player-detail="${escapeHtml(entry.id)}">${escapeHtml(entry.identity.name)}</button><small>${escapeHtml(entry.identity.position)}</small>`},
+        {html:`<button type="button" class="stats-player-link" data-roster-player-detail="${escapeHtml(entry.id)}">${escapeHtml(entry.identity.name)}</button>`},
+        entry.identity.position||'—',
         {html:`<span class="stats-team-cell">${renderTeamMark(team,'mini-team')}<strong>${escapeHtml(team.abbr||'—')}</strong></span>`},
         ...columns.map(([label])=>formatLiveLeaderboardValue(label,entry.values[label]))
       ];
@@ -7314,7 +7315,7 @@ function canonicalPlayerDashboardStats(playerId='') {
 
     return `${leaderCards}
       <article class="card live-leaderboard-card">
-        <div class="card-header"><div><span class="eyebrow">${state.statsScope==='week'?`Week ${escapeHtml(state.statsWeek)}`:'Season'} leaderboard</span><h3>${escapeHtml(category[0].toUpperCase()+category.slice(1))}</h3></div><span class="pill pill--neutral">${list.length} players</span></div>
+        <div class="card-header"><div><span class="eyebrow">${state.statsScope==='week'?`Week ${escapeHtml(state.statsWeek)}`:'Season'} ${escapeHtml(category)} leaderboard</span><h3>Player rankings</h3></div><span class="pill pill--neutral">${list.length} players</span></div>
         ${renderLiveLeaderboardTable(`league-leaders-${category}`,headers,tableRows,columns)}
       </article>`;
   }
@@ -7330,8 +7331,9 @@ function canonicalPlayerDashboardStats(playerId='') {
   function renderLiveLeaderboardTable(tableId,headers,rows,columns){
     return `<div class="table-wrap live-leaderboard-wrap"><table id="${tableId}" class="live-leaderboard-table">
       <thead><tr>${headers.map((header,index)=>{
-        const sortable=index>=3;
-        const label=sortable?columns[index-3][0]:header;
+        const metricStart=headers.length-columns.length;
+        const sortable=index>=metricStart;
+        const label=sortable?columns[index-metricStart][0]:header;
         return `<th${sortable&&label===(state.statsSortKey||liveLeaderDefaultSort(state.statsCategory))?` aria-sort="${state.statsSortDirection==='asc'?'ascending':'descending'}"`:''}>${sortable?`<button type="button" data-live-stats-sort="${escapeHtml(label)}">${escapeHtml(header)} <span>↕</span></button>`:escapeHtml(header)}</th>`;
       }).join('')}</tr></thead>
       <tbody>${rows.length?rows.map(row=>`<tr>${row.map(cell=>`<td>${cell&&typeof cell==='object'&&cell.html?cell.html:escapeHtml(cell)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${headers.length}">No ${escapeHtml(state.statsCategory)} statistics are available for the selected filters.</td></tr>`}</tbody>

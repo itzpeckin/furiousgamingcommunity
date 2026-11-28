@@ -3,7 +3,12 @@
   const root=document.documentElement;
   const preference='franchisehq:league-theme';
   const clubs=new Set('ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' '));
-  const artwork=new Set('bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' '));
+  const helmetSheets={
+    'afc-east':['buf','mia','ne','nyj'],'afc-north':['bal','cin','cle','pit'],
+    'afc-south':['hou','ind','jax','ten'],'afc-west':['den','kc','lac','lv'],
+    'nfc-east':['dal','nyg','phi','was'],'nfc-north':['chi','det','gb','min'],
+    'nfc-south':['atl','car','no','tb'],'nfc-west':['ari','lar','sea','sf']
+  };
   const teamCode=value=>{
     const key=String(value||'').trim().toLowerCase();
     return ({wsh:'was',la:'lar',jac:'jax',oak:'lv',sd:'lac',stl:'lar'})[key]||key;
@@ -12,10 +17,15 @@
     const code=teamCode(value);
     return clubs.has(code)?'/assets/league-design/teams/'+code+'.svg':'';
   }
-  function matchupArt(away,home){
-    const a=teamCode(away),b=teamCode(home);
-    const key=[a+'-'+b,b+'-'+a].find(pair=>artwork.has(pair));
-    return '/assets/league-design/matchups/'+(key||'stadium')+'.webp';
+  function matchupHelmet(value){
+    const club=teamCode(value);
+    let sheet='neutral',slot=0;
+    for(const [division,teams] of Object.entries(helmetSheets)){
+      const index=teams.indexOf(club);
+      if(index!==-1){sheet=division;slot=index;break;}
+    }
+    const logo=club==='cle'?'':teamLogo(club);
+    return `<span class="matchup-helmet" aria-hidden="true"><span class="matchup-helmet-photo" style="background-image:url('/assets/league-design/helmets/${sheet}.webp');background-size:${sheet==='neutral'?100:400}% 100%;background-position:${slot*100/3}% center"></span>${logo?`<img class="matchup-decal" src="${logo}" alt="">`:''}</span>`;
   }
   const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function comparable(value){
@@ -38,7 +48,7 @@
     if(a===null||b===null)return a===b?0:a===null?1:-1;
     return direction*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(String(a),String(b)));
   }
-  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupArt,compare});
+  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupHelmet,compare});
   let saved;
   try{saved=localStorage.getItem(preference);}catch{}
   function theme(value){

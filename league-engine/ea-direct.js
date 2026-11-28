@@ -25,6 +25,7 @@
   let selectedLeagueId = '';
   let seasonDraft = '';
   let settingsOpen = false;
+  let scheduleOpen = false;
   let actionRevision = 0;
   let authScope = null;
   let pollTimer = null;
@@ -85,6 +86,7 @@
     selectedPath = HQ?.leagueTenant?.getCurrentLeague?.()?.preferredExportMethod === 'companion' ? 'companion' : 'ea-direct';
     seasonDraft = '';
     settingsOpen = false;
+    scheduleOpen = false;
     actionRevision += 1;
     authScope = currentAuthScope();
     resetSelections();
@@ -144,12 +146,12 @@
           : safeMessage(error.message||'EA did not identify the franchise season prepared in FHQ. Collection stopped before changing live league data.'),
         steps:[
           firstStep,
-          'When Madden shows the prepared season, select Import Season Schedule in Step 2. After it completes, select Collect League Update in Step 3, Refresh in Step 4, and Import Latest Export in Step 5.',
+          'When Madden shows the prepared season, select Import Season Schedule. After it completes, select Collect League Update, Refresh, and Import Latest Export.',
           `If the season message returns after one attempt, copy the support details below for FHQ support. ${preparedAhead?'Do not archive again, change the season number, or reconnect EA to bypass this check.':'Once the new season is prepared, do not archive it again. Do not change the season number or reconnect EA to bypass this check.'}`
         ],action:preparedBehind?'archive':'schedule',label:preparedBehind?'Review Archive Season':'Go to Season Schedule'};
     }
     if (code === 'PREVIEW_REQUIRED') return {...result, title: 'Prepare the season schedule',
-      message: 'Use Import Season Schedule in Step 2. Once the schedule is ready, collect the league update in Step 3.', action: 'schedule', label: 'Go to Season Schedule'};
+      message: 'Use Import Season Schedule. Once the schedule is ready, collect the league update.', action: 'schedule', label: 'Go to Season Schedule'};
     if (['COLLECTION_BUSY', 'SETUP_BUSY'].includes(code)) return {...result,
       title: code === 'COLLECTION_BUSY' ? 'Collection already in progress' : 'EA sign-in already in progress',
       message: 'FHQ is already processing this step. Check its progress before trying again.',
@@ -331,8 +333,8 @@
       }
       if (action === 'disconnect') notice = 'EA account disconnected. Your imported league data remains available.';
       if (action === 'connect') notice = previewVerified()
-        ? 'EA account connected. Your season schedule is ready; collect weekly stats in Step 3.'
-        : 'EA account connected. Import the season schedule in Step 2.';
+        ? 'EA account connected. Your season schedule is ready; collect weekly stats.'
+        : 'EA account connected. Import the season schedule.';
       return state;
     } catch (error) {
       if (stillCurrent(token)) setProblem(error, 'sign-in');
@@ -497,14 +499,17 @@
     const schedule = selectedPath === 'companion' ? exportService?.renderWorkflowScheduleControls?.() || '<p>Loading schedule…</p>'
       : `${complete ? '<span class="pill pill--success">18 weeks · 272 games · Complete</span>' : ''}${!prepared && connected && exportState ? '<form data-ea-form="season" class="ea-direct-form"><label class="field"><span>Madden franchise season number</span><input name="sourceSeasonId" value="'+esc(seasonDraft)+'" required pattern="[A-Za-z0-9._:-]{1,80}" placeholder="Exact season number in Madden"><small>One-time confirmation for this franchise.</small></label><button type="submit" class="button button--primary" '+disabled+'>Confirm &amp; Import Season Schedule</button></form>' : '<button class="button button--secondary" data-ea-collect="yearly" '+(!connected||busy||loading||activeCollection||!exportState?'disabled':'')+'>'+(complete?'Update Season Schedule':'Import Season Schedule')+'</button>'}`;
     const weekly = selectedPath === 'companion'
-      ? `<button class="button button--primary" data-copy-permanent-export-url ${!exportState?.endpoint?.exportUrl||exportInfo.busy?'disabled':''}>${exportInfo.copied?'URL Copied':'Copy URL'}</button><small>In Companion, export League Info, Rosters, and your selected weeks.</small>`
+      ? `<button class="button button--primary" data-copy-permanent-export-url ${!exportState?.endpoint?.exportUrl||exportInfo.busy?'disabled':''}>${exportInfo.copied?'URL Copied':'Copy URL'}</button><small>In Companion, export League Info, Rosters, and your selected weeks. Then select Refresh to check the export.</small>`
       : `<button class="button button--primary" data-ea-collect="weekly" ${!connected||!verified||busy||loading||activeCollection?'disabled':''}>Collect League Update</button><small>Games, rosters and Free Agents. Offseason updates keep season history.</small>`;
-    return `<section class="card ea-direct-card" data-ea-direct-panel aria-labelledby="ea-direct-title">
-      <div class="ea-direct-header"><h3 id="ea-direct-title"><span class="madden-step-number">1</span> Choose export option</h3><span class="pill pill--${connected?'success':'neutral'}">${selectedPath==='companion'?'Companion App':esc(statusLabel)}</span></div>
+    return `<section class="ea-direct-card hq-export" data-ea-direct-panel aria-label="Export method">
       <div class="ea-direct-paths" role="group" aria-label="Madden connection method"><button type="button" data-ea-path="ea-direct" aria-pressed="${selectedPath==='ea-direct'}">EA Direct</button><button type="button" data-ea-path="companion" aria-pressed="${selectedPath==='companion'}">Companion App</button></div>
-      <div class="ea-direct-content" aria-busy="${busy||loading}">${connectionMarkup}${selectedPath==='ea-direct'?recoveryMarkup()+completionMarkup():''}
-      <section class="madden-workflow-step"><h3><span class="madden-step-number">2</span> Import season schedule <small>Once per season</small></h3><div class="madden-step-actions">${schedule}</div></section>
-      <section class="madden-workflow-step"><h3><span class="madden-step-number">3</span> Collect league data</h3><div class="madden-step-actions">${weekly}</div></section>
+      <div class="ea-direct-content" aria-busy="${busy||loading}">
+      <dl class="hq-facts"><div><dt>${selectedPath==='companion'?'Export method':'EA account'}</dt><dd>${selectedPath==='companion'?'Companion App':esc(statusLabel+(connected&&state.connection?.leagueName?' · '+state.connection.leagueName:''))}</dd></div>
+      <div><dt>League update</dt><dd>${weeklyExportComplete()?'Export complete':activeCollection?'Collection in progress':connected&&verified?'Ready to collect':selectedPath==='companion'?'Companion export':'Awaiting connection'}</dd></div></dl>
+      ${connectionMarkup}${selectedPath==='ea-direct'?recoveryMarkup():''}
+      ${selectedPath==='ea-direct'?completionMarkup():''}
+      <div class="hq-schedule-step"><details class="hq-schedule-details" ${!complete||scheduleOpen?'open':''}><summary>Season schedule${complete?' · Complete':''}</summary><div class="madden-step-actions">${schedule}</div></details></div>
+      <div class="madden-step-actions hq-collect">${weekly}</div>
       ${selectedPath==='ea-direct'?collectionMarkup():exportService?.renderNotices?.()||''}
       ${notice?`<p class="ea-direct-notice" role="status">${esc(notice)}</p>`:''}</div></section>`;
   }
@@ -515,6 +520,8 @@
     document.querySelectorAll('[data-ea-direct-panel]').forEach(node => {
       const details = node.querySelector?.('.ea-direct-settings');
       if (details) settingsOpen = details.open;
+      const scheduleDetails=node.querySelector?.('.hq-schedule-details');
+      if(scheduleDetails)scheduleOpen=scheduleDetails.open;
       // Background export notifications must not replace a button between
       // pointer-down and click, or destroy the address being pasted into a form.
       const input = node.querySelector?.('[name="redirectUrl"]');
@@ -568,7 +575,11 @@
     if (action === 'check-collection') pollCollection();
     if (action === 'sign-in') HQ.auth?.login?.();
     if (action === 'retry-collection') collect(collection?.mode || 'weekly');
-    if (action === 'schedule') panel.querySelector?.('[data-ea-collect="yearly"], [name="sourceSeasonId"]')?.focus?.();
+    if (action === 'schedule') {
+      const details = panel.querySelector?.('.hq-schedule-details');
+      if (details) details.open = true;
+      panel.querySelector?.('[data-ea-collect="yearly"], [name="sourceSeasonId"]')?.focus?.();
+    }
     if (action === 'archive') document.querySelector?.('[data-game-year-archive-panel]')?.scrollIntoView?.({block:'center'});
     if (action === 'import-status') {
       HQ.oneClickImport?.refreshWorkspace?.().catch(()=>{});

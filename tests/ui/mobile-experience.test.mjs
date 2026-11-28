@@ -16,18 +16,14 @@ function releaseBlock(styles) {
   return styles.slice(index);
 }
 
-test('Command Center import grows with annual controls without overlap or narrow desktop text', async () => {
- const [ui,css,importer]=await Promise.all([source('trade-module.js'),source('styles.css'),source('league-engine/one-click-import.js')]);
- assert.match(ui,/commissioner-madden-workflow[\s\S]*eaDirect[\s\S]*renderCompactPanel[\s\S]*commissioner-command-panel--quick[\s\S]*renderLeagueDataSelector\(dataSourceState\)/);
- assert.match(css,/@media\(min-width:1101px\)\{\.commissioner-command-column\{contain:layout style\}\}/);
- assert.doesNotMatch(css,/@media\(min-width:1101px\)\{\.commissioner-command-column\{contain:size\}\}/);
- assert.match(css,/\.commissioner-command-import \.commissioner-yearly-schedule--compact\.is-active\{grid-template-columns:minmax\(0,1fr\)/);
- assert.match(css,/\.commissioner-command-import \.commissioner-yearly-schedule--compact \.commissioner-yearly-schedule__actions\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
- assert.match(css,/commissioner-command-column>\.commissioner-command-import\{flex-grow:1;display:flex;flex-direction:column;justify-content:space-between\}/);
- assert.match(css,/@media\(max-width:1100px\)\{\.commissioner-command-column\{grid-column:1\/-1\}\}/);
- assert.match(css,/commissioner-command-import__actions\{display:grid;grid-template-columns:minmax\(0,/);
- assert.match(css,/commissioner-command-import__actions \.button\{[^}]*min-height:44px/);
- assert.match(importer,/role="progressbar"[\s\S]*aria-valuenow/);
+test('Command Center places live import and quick controls in responsive adjacent columns', async () => {
+  const [ui,css,importer]=await Promise.all([source('trade-module.js'),source('app/league-layout.css'),source('league-engine/one-click-import.js')]);
+  const overview=ui.slice(ui.indexOf('function renderCommissionerOverview'),ui.indexOf('function renderCommissionerAudit'));
+  assert.match(overview,/hq-metrics[\s\S]*hq-grid[\s\S]*hq-import[\s\S]*eaDirect[\s\S]*renderCompactPanel[\s\S]*hq-switch-list[\s\S]*renderLeagueDataSelector\(dataSourceState\)/);
+  assert.match(css,/\.hq-grid \{[^}]*grid-template-columns:minmax\(0,1\.55fr\) minmax\(265px,1fr\)/);
+  assert.match(css,/\.hq-grid>div \{ grid-column:auto!important/);
+  assert.match(css,/@media\(max-width:760px\)[\s\S]*:is\(\.hq-grid,\.hq-directory-top\) \{ grid-template-columns:minmax\(0,1fr\)/);
+  assert.match(importer,/role="progressbar"[\s\S]*aria-valuenow/);
 });
 
 test('new-league import uses a readable empty state and phone-sized progress details', async () => {
@@ -117,24 +113,17 @@ test('Player Card desktop details are bounded by Ratings with contained long-for
   assert.ok(contractPanel.indexOf('Total Release Penalty') < contractPanel.indexOf('Total Contract'), 'release penalty stays visible near Cap Hit');
 });
 
-test('Teams & Owners exposes complete touch management on every phone card', async () => {
-  const [trade, styles] = await Promise.all([source('trade-module.js'), source('styles.css')]);
-  const mobile = releaseBlock(styles);
-
-  assert.match(trade, /class="button button--ghost button--small commissioner-team-manage"[^>]*data-open-ownership=/);
-  assert.match(trade, /aria-label="Manage \$\{escapeHtml\(team\.fullName\)\} owner assignment"/);
-  assert.match(trade, /Save Assignment/);
-  assert.match(trade, /Remove from Team/);
-  assert.match(trade, /Revoke Access/);
-  assert.match(mobile, /\.commissioner-directory-panel \.ownership-team-row>\.commissioner-team-manage\s*\{[^}]*display:inline-flex!important[^}]*visibility:visible!important/s);
-  assert.match(mobile, /grid-template-areas:"franchise franchise" "owner owner" "role status" "trades trades" "manage manage"!important/);
-  assert.match(trade, /data-open-team-trades/);
-  assert.match(trade, /Trades Available/);
-  assert.match(mobile, /\.commissioner-directory-panel \.ownership-team-row>\.commissioner-team-manage\s*\{[^}]*width:100%[^}]*min-height:46px/s);
-
-  const legacyHide = styles.lastIndexOf('.commissioner-team-row > button { display: none; }');
-  const mobileShow = styles.lastIndexOf('display:inline-flex!important');
-  assert.ok(mobileShow > legacyHide, 'mobile Manage visibility overrides the legacy tablet hide rule');
+test('Teams & Owners keeps assignment and trade controls available in the responsive directory', async () => {
+  const [ui,css]=await Promise.all([source('trade-module.js'),source('app/league-layout.css')]);
+  const teams=ui.slice(ui.indexOf('function renderCommissionerTeamsV743'),ui.indexOf('function activeScheduleRows'));
+  assert.match(teams,/hq-team-table/);
+  assert.match(teams,/class="button button--ghost button--small commissioner-team-manage"[^>]*data-open-ownership=/);
+  assert.match(teams,/aria-label="Manage \$\{escapeHtml\(team\.fullName\)\} owner assignment"/);
+  for(const feature of ['Save Assignment','Remove from Team','Revoke Access']) assert.ok(ui.includes(feature));
+  assert.match(teams,/data-open-team-trades/);
+  assert.match(teams,/Trades Available/);
+  assert.match(css,/\.hq-table-scroll \{ max-width:100%; overflow:auto/);
+  assert.match(css,/@media\(max-width:760px\)[^{]*\{[^}]*\.hq-team-table \[data-open-ownership\][^}]*min-height:44px!important/);
 });
 
 test('League Home rushing leaders include Madden halfbacks', async () => {
@@ -229,4 +218,24 @@ test('unchanged authentication refreshes cannot repeatedly replace commissioner 
  for(let i=0;i<3;i++){listener({detail:{...auth,source:'refresh-started'}});listener({detail:{...auth,source:'refresh-succeeded'}});}
  assert.equal(renders,1);
  listener({detail:{...auth,membership:{role:'commissioner',leagueId:'b'},source:'refresh-succeeded'}});assert.equal(renders,2);
+});
+
+test('featured games have a distinct helmet for every NFL team and a local neutral fallback', async () => {
+  const window={};
+  const document={documentElement:{dataset:{},classList:{add(){}}},querySelector(){return null},addEventListener(){}};
+  vm.runInNewContext(await source('app/league-design.js'),{window,document,location:{pathname:'/leagues/test'}});
+  const codes='ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' ');
+  const helmets=codes.map(code=>window.FranchiseHQDesign.matchupHelmet(code));
+  assert.equal(new Set(helmets).size,32);
+  for(const markup of helmets) assert.doesNotMatch(markup,/neutral\.webp/);
+  const unknown=window.FranchiseHQDesign.matchupHelmet('unknown');
+  assert.match(unknown,/neutral\.webp/);
+  const sheets=new Set([...helmets,unknown].map(markup=>markup.match(/\/(assets\/league-design\/helmets\/[^']+\.webp)/)[1]));
+  assert.equal(sheets.size,9);
+  for (const sheet of sheets) {
+    const bytes=await readFile(new URL(sheet,root));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
+  const home=await source('app.js');
+  assert.match(home,/\[away,home\]\.map\(team=>window\.FranchiseHQDesign\.matchupHelmet\(team\.abbr\)\)/);
 });
