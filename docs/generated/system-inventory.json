@@ -276,13 +276,13 @@
       ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
-      ".webp": 20,
+      ".webp": 28,
       ".yml": 1,
       "[none]": 2
     },
     "largest": [
       {
-        "bytes": 663200,
+        "bytes": 662838,
         "file": "app.js"
       },
       {
@@ -362,7 +362,7 @@
         "file": "tests/import/ea-capture.test.mjs"
       }
     ],
-    "total": 945
+    "total": 953
   },
   "frontend": {
     "assets": [
