@@ -617,3 +617,15 @@ html.league-design :is(#main-content,[data-value-card-modal]) table td .dev-badg
   background:var(--fhq-hover)!important;border-color:var(--fhq-action)!important;
 }
 #main-content .ea-direct-paths button[aria-pressed=true] {background:var(--fhq-action);color:var(--fhq-on-action)}
+
+#main-content [data-league-page=commissioner] :is(.commissioner-roster-control,.commissioner-command-metrics) small {color:var(--fhq-secondary)!important;opacity:1}
+
+.league-design .league-utility-links {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:700px) {
+  .league-design header.topbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px}
+  .league-design .topbar .topbar__left {width:auto;grid-area:1/1}
+  .league-design .topbar .topbar__right {display:contents}
+  .league-design .topbar .notification-shell {grid-area:1/2}
+  .league-design .topbar .profile-button {grid-area:1/3}
+  .league-design .topbar .league-utility-links {grid-area:2/1/3/-1;justify-content:flex-start;gap:4px}
+}
