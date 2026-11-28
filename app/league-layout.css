@@ -171,3 +171,12 @@ html.league-design .main-content { box-sizing:border-box }
   #main-content #league-commish .hq-import .button { min-height:44px!important }
   #main-content #league-commish :is(.hq-import,.hq-grid,.hq-grid>div) {max-width:100%;min-width:0}
 }
+
+#main-content #league-commish .commissioner-trade-reset-controls { display:block; padding:0; margin:6px 0; color:var(--fhq-text); background:transparent; border:0; box-shadow:none }
+#main-content #league-commish .commissioner-trade-reset-controls small {display:block;color:var(--fhq-secondary);margin:3px 0 7px}
+#main-content #league-commish .loadout-ability { padding:12px; border:1px solid var(--fhq-border); border-radius:4px; background:var(--fhq-panel); color:var(--fhq-text) }
+#main-content #league-commish .loadout-ability details { border-color:var(--fhq-border) }
+#main-content .live-leaderboard-card th[aria-sort] [data-live-stats-sort] span { font-size:0 }
+#main-content .live-leaderboard-card th[aria-sort] [data-live-stats-sort] span::after { font-size:10px }
+#main-content .live-leaderboard-card th[aria-sort=ascending] [data-live-stats-sort] span::after { content:'▲' }
+#main-content .live-leaderboard-card th[aria-sort=descending] [data-live-stats-sort] span::after { content:'▼' }

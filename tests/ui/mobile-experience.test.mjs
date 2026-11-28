@@ -219,3 +219,23 @@ test('unchanged authentication refreshes cannot repeatedly replace commissioner 
  assert.equal(renders,1);
  listener({detail:{...auth,membership:{role:'commissioner',leagueId:'b'},source:'refresh-succeeded'}});assert.equal(renders,2);
 });
+
+test('featured games have a distinct helmet for every NFL team and a local neutral fallback', async () => {
+  const window={};
+  const document={documentElement:{dataset:{},classList:{add(){}}},querySelector(){return null},addEventListener(){}};
+  vm.runInNewContext(await source('app/league-design.js'),{window,document,location:{pathname:'/leagues/test'}});
+  const codes='ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' ');
+  const helmets=codes.map(code=>window.FranchiseHQDesign.matchupHelmet(code));
+  assert.equal(new Set(helmets).size,32);
+  for(const markup of helmets) assert.doesNotMatch(markup,/neutral\.webp/);
+  const unknown=window.FranchiseHQDesign.matchupHelmet('unknown');
+  assert.match(unknown,/neutral\.webp/);
+  const sheets=new Set([...helmets,unknown].map(markup=>markup.match(/\/(assets\/league-design\/helmets\/[^']+\.webp)/)[1]));
+  assert.equal(sheets.size,9);
+  for (const sheet of sheets) {
+    const bytes=await readFile(new URL(sheet,root));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
+  const home=await source('app.js');
+  assert.match(home,/\[away,home\]\.map\(team=>window\.FranchiseHQDesign\.matchupHelmet\(team\.abbr\)\)/);
+});

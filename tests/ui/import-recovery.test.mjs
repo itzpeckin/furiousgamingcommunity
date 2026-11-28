@@ -24,7 +24,7 @@ test('season mismatch recovery explains schedule and update steps instead of ret
   const outcome=ui.service.failureGuidance({code:'EA_SEASON_MISMATCH',message:'FHQ prepared 2029; EA reports 2028.'},'analyze-source');
   assert.equal(outcome.button,'refresh');
   assert.match(outcome.summary,/2029.*2028/);
-  assert.match(outcome.action,/Import Season Schedule in Step 2/);
+  assert.match(outcome.action,/Import Season Schedule[\s\S]*Collect League Update[\s\S]*Refresh[\s\S]*Import Latest Export/);
   assert.match(outcome.action,/If Madden has advanced but FHQ has not, verify the completed FHQ season and use Archive Season once/);
   assert.match(outcome.action,/If FHQ already prepared the new year, do not archive again/);
   assert.doesNotMatch(outcome.action,/Retry the retained export/);
