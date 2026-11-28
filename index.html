@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="league-design" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -992,80 +992,25 @@ html.trade-live-first-load main{visibility:hidden!important}
     .franchise-import-notification__close:hover{opacity:1}
   </style>
 
+<link rel="stylesheet" href="app/league-design.css?v=1" />
+  <script src="app/league-design.js?v=1"></script>
 </head>
 <body data-density="comfortable">
 <div class="app-shell" data-app-shell>
     <div class="mobile-overlay" data-mobile-overlay></div>
 
-    <aside class="sidebar" data-sidebar aria-label="Primary navigation">
-      <div class="brand-row">
-        <a class="brand" href="#home" data-route="home" aria-label="Franchise HQ home">
-          <span class="brand-mark" aria-hidden="true">
-            <svg viewBox="0 0 48 48" role="img">
-              <path d="M24 3 42 13v22L24 45 6 35V13L24 3Z" fill="currentColor" opacity=".16"/>
-              <path d="M16 15h18v6H22v5h10v6H22v8h-6V15Z" fill="currentColor"/>
-            </svg>
-          </span>
-          <span class="brand-copy">
-            <strong data-league-brand-name>FranchiseHQ</strong>
-            <small>Franchise HQ</small>
-          </span>
-        </a>
-        <button class="icon-button sidebar-close" data-close-sidebar aria-label="Close menu"><svg><use href="#icon-close"></use></svg></button>
-      </div>
-
-      <a class="league-card" href="/leagues" data-league-switcher aria-label="Switch leagues">
-        <span class="league-card__logo" aria-hidden="true" data-active-league-logo>FH</span>
-        <span class="league-card__copy">
-          <span class="eyebrow">Active league</span>
-          <strong data-active-league-name>Loading league…</strong>
-          <span class="league-card__meta" data-active-league-context>Loading league data…</span>
-        </span>
-        <svg class="league-card__chevron"><use href="#icon-chevron"></use></svg>
-      </a>
-
-      <nav class="nav-list" data-nav-list>
-        <div class="nav-divider nav-divider--commissioner"><span>Commissioner</span></div>
-        <a class="nav-item nav-item--commissioner" href="#commissioner" data-route="commissioner" data-role-link="commissioner"><svg><use href="#icon-sliders"></use></svg><span>Commish HQ</span></a>
-        <a class="nav-item" href="#home" data-route="home"><svg><use href="#icon-home"></use></svg><span>League Home</span></a>
-        <a class="nav-item" href="#league-activity" data-route="league-activity"><svg><use href="#icon-activity"></use></svg><span>League Activity</span></a>
-        <a class="nav-item" href="#teams" data-route="teams"><svg><use href="#icon-shield"></use></svg><span>Teams</span></a>
-        <a class="nav-item nav-item--my-team" href="#my-team" data-route="my-team" data-my-team-link><svg><use href="#icon-user"></use></svg><span>My Team</span></a>
-        <a class="nav-item" href="#players" data-route="players"><svg><use href="#icon-users"></use></svg><span>Players</span></a>
-        <a class="nav-item" href="#standings" data-route="standings"><svg><use href="#icon-table"></use></svg><span>Standings</span></a>
-        <a class="nav-item" href="#stats" data-route="stats"><svg><use href="#icon-chart"></use></svg><span>Stats & Leaders</span></a>
-        <a class="nav-item" href="#schedule" data-route="schedule"><svg><use href="#icon-calendar"></use></svg><span>Schedule</span></a>
-        <a class="nav-item" href="#news" data-route="news"><svg><use href="#icon-news"></use></svg><span>League News</span><span class="nav-badge nav-badge--quiet">6</span></a>
-
-        <div class="nav-divider"><span>Transactions</span></div>
-        <a class="nav-item" href="#transactions" data-route="transactions"><svg><use href="#icon-activity"></use></svg><span>Transactions</span></a>
-        <a class="nav-item nav-item--featured" href="#trade-center" data-route="trade-center"><svg><use href="#icon-swap"></use></svg><span>Trade Center</span><span class="nav-badge">2</span></a>
-        <a class="nav-item" href="#trade-block" data-route="trade-block"><svg><use href="#icon-tag"></use></svg><span>Trade Block</span></a>
-        <a class="nav-item" href="/support/"><svg><use href="#icon-news"></use></svg><span>Support &amp; Help</span></a>
-
-        <div class="nav-divider"><span>League tools</span></div>
-        
-        <a class="nav-item" href="#design-system" data-route="design-system"><svg><use href="#icon-palette"></use></svg><span>Design System</span></a>
-      </nav>
-
-      <div class="sidebar-footer">
-        <div class="sync-status">
-          <span class="status-dot status-dot--success"></span>
-          <div><strong>League connected</strong><span>Current franchise data</span></div>
-        </div>
-        <span class="version-label" data-current-release>Production · Release 8.2.39</span>
-      </div>
-    </aside>
-
     <div class="workspace">
       <header class="topbar">
-        <div class="topbar__left">
+        <div class="topbar__left"><a class="league-wordmark" href="#home" data-route="home">Franchise HQ</a>
           <button class="icon-button mobile-menu-button" data-open-sidebar aria-label="Open menu"><svg><use href="#icon-menu"></use></svg></button>
           <button class="command-search" data-open-command aria-label="Open quick search">
             <svg><use href="#icon-search"></use></svg><span>Search players, teams, news...</span><kbd>Ctrl K</kbd>
           </button>
         </div>
         <div class="topbar__right">
+          <a class="utility-action nav-item--commissioner" href="#commissioner" data-route="commissioner" data-role-link="commissioner" hidden>Commish HQ</a>
+          <a class="utility-action" href="/support/">Support &amp; Help</a>
+          <button type="button" class="utility-action" data-league-theme>Light mode</button>
           <div class="live-chip" data-live-week-chip><span class="status-dot status-dot--live"></span>Loading week…</div>
           <div class="notification-shell"><button class="icon-button notification-button" data-open-notifications aria-label="Notifications" aria-haspopup="true"><svg><use href="#icon-bell"></use></svg><span class="notification-dot" hidden></span></button><div class="notification-menu" data-notification-menu></div></div>
           <button
@@ -1258,6 +1203,25 @@ html.trade-live-first-load main{visibility:hidden!important}
   </div>
 </div>
       </header>
+      <aside class="sidebar league-masthead" data-sidebar aria-label="League navigation">
+        <a class="league-card" href="/leagues" data-league-switcher aria-label="Switch leagues">
+          <span data-active-league-logo hidden></span>
+          <strong data-active-league-name>Franchise HQ</strong>
+          <span class="league-card__meta" data-active-league-context></span>
+        </a>
+        <nav class="nav-list" data-nav-list aria-label="Primary navigation">
+          <a class="nav-item" href="#home" data-route="home">League Home</a>
+          <a class="nav-item nav-item--my-team" href="#my-team" data-route="my-team" data-my-team-link>My Team</a>
+          <div class="league-nav-group" data-nav-group="teams"><a class="nav-item" href="#teams" data-route="teams">Teams</a><button type="button" class="league-menu-trigger" data-nav-trigger="teams" aria-label="Show teams menu" aria-expanded="false" aria-controls="league-menu-teams">▾</button><div class="league-flyout" id="league-menu-teams" hidden></div></div>
+          <a class="nav-item" href="#players" data-route="players">Players</a>
+          <div class="league-nav-group" data-nav-group="standings"><a class="nav-item" href="#standings" data-route="standings">Standings</a><button type="button" class="league-menu-trigger" data-nav-trigger="standings" aria-label="Show standings menu" aria-expanded="false" aria-controls="league-menu-standings">▾</button><div class="league-flyout" id="league-menu-standings" hidden></div></div>
+          <a class="nav-item" href="#stats" data-route="stats">Stats &amp; Leaders</a>
+          <a class="nav-item" href="#schedule" data-route="schedule">Schedule</a>
+          <a class="nav-item" href="#news" data-route="news">League News</a>
+          <a class="nav-item" href="#trade-center" data-route="trade-center">Trade Center</a>
+          <a class="nav-item" href="#trade-block" data-route="trade-block">Trade Block</a>
+        </nav>
+      </aside>
 
       <main class="main-content" id="main-content" tabindex="-1" aria-live="polite">
         <div class="league-data-global-banner-host" data-league-data-global-banner></div>
@@ -1457,13 +1421,13 @@ html.trade-live-first-load main{visibility:hidden!important}
 <script src="league-engine/standings.js?v=5.6.2a"></script>
 <script src="league-engine/statistics.js?v=8.0.3"></script>
 <script src="league-engine/trade-assets.js?v=5.7.1b"></script>
-<script src="app.js?v=8.2.39"></script>
+<script src="app.js?v=8.2.39&design=1"></script>
 <script src="league-engine/news.js?v=8.0.3"></script>
 <script src="platform/domains.js?v=5.6.2a"></script>
 <script src="platform/permissions.js"></script>
 <script src="loadout-controls.js?v=8.2.39"></script>
 <script src="trade-module.js?v=8.2.39"></script>
-<script src="league-engine/trade-center-live.js?v=8.2.39"></script>
+<script src="league-engine/trade-center-live.js?v=8.2.39&design=1"></script>
 <script src="league-engine/roster-management.js?v=8.0.3"></script>
 <script src="auth-ui.js"></script>
 <script src="dev-mode.js"></script>

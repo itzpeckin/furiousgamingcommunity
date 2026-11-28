@@ -262,25 +262,27 @@
   "files": {
     "byExtension": {
       ".bin": 1,
-      ".css": 17,
+      ".css": 18,
       ".example": 1,
       ".html": 10,
       ".jpg": 78,
-      ".js": 328,
+      ".js": 329,
       ".json": 8,
       ".jsonc": 4,
       ".md": 290,
       ".mjs": 79,
       ".png": 8,
       ".sql": 59,
+      ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
+      ".webp": 10,
       ".yml": 1,
       "[none]": 2
     },
     "largest": [
       {
-        "bytes": 664907,
+        "bytes": 663124,
         "file": "app.js"
       },
       {
@@ -316,7 +318,7 @@
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
-        "bytes": 105911,
+        "bytes": 105844,
         "file": "league-engine/trade-center-live.js"
       },
       {
@@ -324,7 +326,7 @@
         "file": "functions/api/leagues/[leagueSlug]/game-year-transition.js"
       },
       {
-        "bytes": 77447,
+        "bytes": 75694,
         "file": "index.html"
       },
       {
@@ -334,6 +336,10 @@
       {
         "bytes": 74471,
         "file": "functions/_lib/discord-read-model.js"
+      },
+      {
+        "bytes": 69494,
+        "file": "app/league-design.css"
       },
       {
         "bytes": 64258,
@@ -354,13 +360,9 @@
       {
         "bytes": 49866,
         "file": "tests/import/ea-capture.test.mjs"
-      },
-      {
-        "bytes": 46837,
-        "file": "tests/import/game-year-transition.test.mjs"
       }
     ],
-    "total": 890
+    "total": 934
   },
   "frontend": {
     "assets": [
@@ -382,6 +384,16 @@
       {
         "path": "ea-direct.css",
         "type": "link",
+        "versioned": true
+      },
+      {
+        "path": "app/league-design.css",
+        "type": "link",
+        "versioned": true
+      },
+      {
+        "path": "app/league-design.js",
+        "type": "script",
         "versioned": true
       },
       {
@@ -876,8 +888,8 @@
       }
     ],
     "entrypoint": "index.html",
-    "scriptCount": 98,
-    "stylesheetCount": 4
+    "scriptCount": 99,
+    "stylesheetCount": 5
   },
   "functions": {
     "routeCount": 104,
@@ -1667,6 +1679,7 @@
       "files": [
         "FHQ-6126-index.html",
         "app.js",
+        "app/league-design.js",
         "dev-mode.js",
         "index.html",
         "league-engine/games.js",
@@ -1681,7 +1694,7 @@
         "platform/simulation.js",
         "trade-module.js"
       ],
-      "occurrences": 34
+      "occurrences": 36
     },
     "FGC_TRADE": {
       "files": [
@@ -1710,6 +1723,7 @@
       "files": [
         "FHQ-6126-index.html",
         "app.js",
+        "app/league-design.js",
         "assets/league-registration.js",
         "auth-client.js",
         "index.html",
@@ -1728,7 +1742,7 @@
         "platform/store.js",
         "trade-module.js"
       ],
-      "occurrences": 66
+      "occurrences": 68
     },
     "hardCodedFgc": {
       "files": [
