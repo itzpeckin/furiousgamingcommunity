@@ -1110,7 +1110,13 @@
       const topUnit=(teamId,type)=>teamPlayers(teamId).filter(player=>type==='offense'?offensePositions.includes(player.position):defenseSet.has(player.position)).slice(0,3);
       const performers=gameSummary.gameSummaryPerformers({...featured,season:snapshot.season_year??seasonContext.season},statRows,playerRows);
       const period=canonicalScheduleLabel(featured);
-      const helmets=[away,home].map(team=>window.FranchiseHQDesign.matchupHelmet(team.abbr)).join('');
+      const photo=window.FranchiseHQDesign.matchupPhoto(away.abbr,home.abbr);
+      const clubMark=team=>{
+        const logo=window.FranchiseHQDesign.teamLogo(team.abbr);
+        return logo?'<img src="'+logo+'" alt="">':'<b>'+escapeHtml(team.abbr)+'</b>';
+      };
+      const artwork=photo?'<img class="matchup-photo" src="'+photo+'" alt="">'
+        :'<div class="matchup-clubs" aria-hidden="true">'+clubMark(away)+clubMark(home)+'</div>';
       const teamSection=team=>{
         const unit=(label,list)=>`<section class="unit"><div class="unit-title"><span>${label}</span><span>OVR</span></div><dl>${list.map(p=>`<div><dt><button class="league-player-link" data-player-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button><small>${escapeHtml(p.position)}</small></dt><dd>${p.overall}</dd></div>`).join('')}</dl></section>`;
         const finals=(performers[String(team.id)]||[]).map(p=>`<div><dt>${escapeHtml(p.name)}<small>${escapeHtml(p.label)}</small></dt><dd>${escapeHtml(p.detail)}</dd></div>`).join('');
@@ -1120,7 +1126,7 @@
       pageContent.innerHTML=`<div class="league-front">
         <section class="week"><div class="section-line"><h2>${escapeHtml(seasonContext.label)} · Week ${escapeHtml(currentWeek)} matchups</h2><div class="arrows"><button type="button" data-ribbon-shift="-1" aria-label="Earlier matchups">‹</button><button type="button" data-ribbon-shift="1" aria-label="Later matchups">›</button></div></div>
           <div id="games" class="week-ribbon" aria-label="Week matchups">${availableGames.map(game=>`<button class="tile" type="button" data-feature-game="${escapeHtml(game.id)}" aria-pressed="${String(game.id)===String(featured.id)}"><small>${escapeHtml(canonicalScheduleLabel(game))} · ${game.completed?'Final':'Scheduled'}</small>${tileTeam(game.away,game.completed?game.awayScore:recordForTeam(game.away))}${tileTeam(game.home,game.completed?game.homeScore:recordForTeam(game.home))}</button>`).join('')}</div></section>
-        <div class="gameday"><section class="feature panel"><div class="hero"><div class="matchup-faceoff" aria-hidden="true">${helmets}</div>
+        <div class="gameday"><section class="feature panel"><div class="hero">${artwork}
           <span class="kicker">${hasOfficialFeaturedGame&&String(featured.id)===String(officialFeaturedGameId)?'★ Game of the Week':'Featured Matchup'}</span><div class="hero-text"><p class="location">${escapeHtml(away.city)} at ${escapeHtml(home.city)}</p><h2>${escapeHtml(away.name)} ${featured.completed?`${featured.awayScore??'—'} · `:'at '}${escapeHtml(home.name)}${featured.completed?' '+(featured.homeScore??'—'):''}</h2><p>${escapeHtml(period)}</p></div></div>
           <div class="team-panels">${teamSection(away)}${teamSection(home)}</div><div class="feature-actions"><button type="button" class="text-button" data-game-id="${escapeHtml(featured.id)}">${featured.completed?'Box score':'Matchup preview'} ›</button></div></section>
           <aside class="standings">${renderLiveConferenceSnapshot('AFC',standings,teamMap)}${renderLiveConferenceSnapshot('NFC',standings,teamMap)}</aside></div>

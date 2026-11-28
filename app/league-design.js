@@ -3,12 +3,7 @@
   const root=document.documentElement;
   const preference='franchisehq:league-theme';
   const clubs=new Set('ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' '));
-  const helmetSheets={
-    'afc-east':['buf','mia','ne','nyj'],'afc-north':['bal','cin','cle','pit'],
-    'afc-south':['hou','ind','jax','ten'],'afc-west':['den','kc','lac','lv'],
-    'nfc-east':['dal','nyg','phi','was'],'nfc-north':['chi','det','gb','min'],
-    'nfc-south':['atl','car','no','tb'],'nfc-west':['ari','lar','sea','sf']
-  };
+  const previewMatchups=new Set('bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' '));
   const teamCode=value=>{
     const key=String(value||'').trim().toLowerCase();
     return ({wsh:'was',la:'lar',jac:'jax',oak:'lv',sd:'lac',stl:'lar'})[key]||key;
@@ -17,15 +12,10 @@
     const code=teamCode(value);
     return clubs.has(code)?'/assets/league-design/teams/'+code+'.svg':'';
   }
-  function matchupHelmet(value){
-    const club=teamCode(value);
-    let sheet='neutral',slot=0;
-    for(const [division,teams] of Object.entries(helmetSheets)){
-      const index=teams.indexOf(club);
-      if(index!==-1){sheet=division;slot=index;break;}
-    }
-    const logo=club==='cle'?'':teamLogo(club);
-    return `<span class="matchup-helmet" aria-hidden="true"><span class="matchup-helmet-photo" style="background-image:url('/assets/league-design/helmets/${sheet}.webp');background-size:${sheet==='neutral'?100:400}% 100%;background-position:${slot*100/3}% center"></span>${logo?`<img class="matchup-decal" src="${logo}" alt="">`:''}</span>`;
+  function matchupPhoto(away,home){
+    const a=teamCode(away),b=teamCode(home);
+    const key=[a+'-'+b,b+'-'+a].find(pair=>previewMatchups.has(pair));
+    return key?'/assets/league-design/matchups/'+key+'.webp':'';
   }
   const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function comparable(value){
@@ -48,7 +38,7 @@
     if(a===null||b===null)return a===b?0:a===null?1:-1;
     return direction*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(String(a),String(b)));
   }
-  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupHelmet,compare});
+  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupPhoto,compare});
   let saved;
   try{saved=localStorage.getItem(preference);}catch{}
   function theme(value){
@@ -60,6 +50,28 @@
   theme(saved);
   document.addEventListener('DOMContentLoaded',()=>{
     theme(root.dataset.theme);
+    const statusSelector='details.hq-status-pop';
+    function statusAt(event){return event.target.closest?.(statusSelector)}
+    document.addEventListener('pointerover',event=>{
+      const panel=statusAt(event);
+      if(panel&&event.pointerType==='mouse'&&!panel.contains(event.relatedTarget))panel.open=true;
+    });
+    document.addEventListener('pointerout',event=>{
+      const panel=statusAt(event);
+      if(panel&&event.pointerType==='mouse'&&!panel.contains(event.relatedTarget)&&!panel.contains(document.activeElement))panel.open=false;
+    });
+    document.addEventListener('click',event=>{
+      for(const panel of document.querySelectorAll(statusSelector+'[open]')){
+        if(!panel.contains(event.target))panel.open=false;
+      }
+    });
+    document.addEventListener('keydown',event=>{
+      if(event.key!=='Escape')return;
+      for(const panel of document.querySelectorAll(statusSelector+'[open]')){
+        if(panel.contains(document.activeElement))panel.querySelector('summary').focus();
+        panel.open=false;
+      }
+    });
     document.querySelector('[data-league-theme]').addEventListener('click',()=>{
       theme(root.dataset.theme==='light'?'dark':'light');
       try{localStorage.setItem(preference,root.dataset.theme);}catch{}

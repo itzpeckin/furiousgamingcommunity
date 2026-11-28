@@ -220,22 +220,22 @@ test('unchanged authentication refreshes cannot repeatedly replace commissioner 
  listener({detail:{...auth,membership:{role:'commissioner',leagueId:'b'},source:'refresh-succeeded'}});assert.equal(renders,2);
 });
 
-test('featured games have a distinct helmet for every NFL team and a local neutral fallback', async () => {
+test('featured games use the approved matchup photos in either venue and team marks for uncovered games', async () => {
   const window={};
-  const document={documentElement:{dataset:{},classList:{add(){}}},querySelector(){return null},addEventListener(){}};
-  vm.runInNewContext(await source('app/league-design.js'),{window,document,location:{pathname:'/leagues/test'}});
-  const codes='ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' ');
-  const helmets=codes.map(code=>window.FranchiseHQDesign.matchupHelmet(code));
-  assert.equal(new Set(helmets).size,32);
-  for(const markup of helmets) assert.doesNotMatch(markup,/neutral\.webp/);
-  const unknown=window.FranchiseHQDesign.matchupHelmet('unknown');
-  assert.match(unknown,/neutral\.webp/);
-  const sheets=new Set([...helmets,unknown].map(markup=>markup.match(/\/(assets\/league-design\/helmets\/[^']+\.webp)/)[1]));
-  assert.equal(sheets.size,9);
-  for (const sheet of sheets) {
-    const bytes=await readFile(new URL(sheet,root));
-    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  const document={documentElement:{dataset:{}},querySelector(){return null},addEventListener(){}};
+  vm.runInNewContext(await source('app/league-design.js'),{window,document});
+  const {matchupPhoto}=window.FranchiseHQDesign;
+  for(const pair of 'bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' ')){
+    const [away,home]=pair.split('-');
+    const url='/assets/league-design/matchups/'+pair+'.webp';
+    assert.equal(matchupPhoto(away,home),url);
+    assert.equal(matchupPhoto(home,away),url);
+    assert.equal((await readFile(new URL(url.slice(1),root))).toString('ascii',8,12),'WEBP');
   }
+  assert.equal(matchupPhoto('ATL','NYJ'),'');
+  assert.equal(matchupPhoto('unknown','MIN'),'');
   const home=await source('app.js');
-  assert.match(home,/\[away,home\]\.map\(team=>window\.FranchiseHQDesign\.matchupHelmet\(team\.abbr\)\)/);
+  assert.match(home,/matchupPhoto\(away.abbr,home.abbr\)/);
+  assert.match(home,/clubMark\(away\)\+clubMark\(home\)/);
+  assert.doesNotMatch(home,/matchupHelmet/);
 });

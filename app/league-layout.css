@@ -41,14 +41,21 @@ html.league-design .main-content { box-sizing:border-box }
 .league-design #main-content .live-leaderboard-card .stats-team-cell { display:inline-flex; justify-content:center; align-items:center; gap:5px }
 .league-design #main-content .live-leaderboard-card .stats-player-link { min-height:0!important; padding:0!important; font:650 14px/1.3 "Segoe UI",Arial,sans-serif!important }
 
-/* Both clubs share a single composition. Only the right-hand photograph is reflected. */
-.league-design #main-content .league-front .hero { background:linear-gradient(105deg,#131e31 24%,#344051 70%,#28374a); }
-.league-design #main-content .matchup-faceoff { position:absolute; inset:0 0 0 auto; width:70%; z-index:-2; display:flex; justify-content:center; align-items:flex-end; overflow:hidden; container-type:size }
-.league-design #main-content .matchup-helmet { position:relative; display:block; width:min(51cqw,116cqh); aspect-ratio:480/449; flex:none }
-.league-design #main-content .matchup-helmet-photo { position:absolute; inset:0; background-repeat:no-repeat }
-.league-design #main-content .matchup-helmet:last-child .matchup-helmet-photo { transform:scaleX(-1) }
-.league-design #main-content .league-front .hero .matchup-decal { position:absolute; inset:28% auto auto 35%; z-index:1; width:24%; height:23%; object-fit:contain; object-position:center; opacity:.96; border-radius:0; background:transparent; filter:none; transform:translate(-50%,-50%) rotate(-7deg) }
-.league-design #main-content .league-front .hero .matchup-helmet:last-child .matchup-decal { left:65%; transform:translate(-50%,-50%) rotate(7deg) }
+/* Display the original preview shot without recoloring, mirroring, or logo overlays. */
+.league-design #main-content .league-front .hero { background:#131e31 }
+.league-design #main-content .matchup-clubs { position:absolute; inset:0 2% 0 auto; width:59%; z-index:-2; display:flex; align-items:center; justify-content:space-evenly; }
+.league-design #main-content .league-front .hero .matchup-clubs img { position:static; width:35%; height:62%; object-fit:contain; object-position:center; }
+.league-design #main-content .matchup-clubs b { color:white; font:700 32px/1 Georgia,serif }
+@media(min-width:701px) {
+  .league-design #main-content .league-front .gameday {align-items:stretch}
+  .league-design #main-content .league-front .feature {display:flex;flex-direction:column}
+  .league-design #main-content .league-front .hero {flex:1 0 auto}
+}
+.league-design #main-content .league-front .leaders {margin-top:12px}
+.league-design #main-content .league-front .leaders>.section-line { margin-top:0 }
+@media(max-width:700px) {
+  .league-design #main-content .matchup-clubs { width:70%; align-items:flex-start; padding-top:12px }
+}
 
 /* Trade Center uses the editorial tab strip in both palettes. */
 .league-design #main-content .league-trade-tabs { display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; padding:0; margin:0 0 14px; border:0; border-bottom:1px solid var(--fhq-border); border-radius:0; background:transparent; box-shadow:none }
@@ -146,13 +153,10 @@ html.league-design .main-content { box-sizing:border-box }
   #main-content #league-commish .hq-worklist li { align-items:start; flex-wrap:wrap }
   #main-content #league-commish .hq-card { padding:12px!important }
   #main-content #league-commish .hq-heading h1 {margin-bottom:10px}
-  .league-design #main-content .matchup-faceoff { width:90% }
 }
 @media(max-width:590px) {
   .league-design #main-content .league-front .leader-grid { grid-template-columns:1fr }
   .league-design #main-content .league-front .hero:after { background:linear-gradient(0deg,#101d31 1%,#101d3199 39%,transparent 68%) }
-  .league-design #main-content .matchup-faceoff { width:100%; align-items:flex-start }
-  .league-design #main-content .matchup-helmet { width:min(52cqw,85cqh) }
 }
 
 #main-content #league-commish .hq-body,#main-content #league-commish .hq-export,#main-content #league-commish .ea-direct-content { display:block; }
@@ -180,3 +184,22 @@ html.league-design .main-content { box-sizing:border-box }
 #main-content .live-leaderboard-card th[aria-sort] [data-live-stats-sort] span::after { font-size:10px }
 #main-content .live-leaderboard-card th[aria-sort=ascending] [data-live-stats-sort] span::after { content:'▲' }
 #main-content .live-leaderboard-card th[aria-sort=descending] [data-live-stats-sort] span::after { content:'▼' }
+
+/* Collection and publication report independently, next to the action that produced them. */
+#main-content #league-commish .hq-import {overflow:visible}
+#main-content #league-commish .hq-collect {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#main-content #league-commish .hq-import .hq-status {font:650 13px/1.4 "Segoe UI",Arial,sans-serif;color:var(--fhq-text)}
+#main-content #league-commish .hq-import details.hq-status-pop {position:relative;margin:0}
+#main-content #league-commish .hq-status-pop>summary {cursor:pointer;list-style:none;padding:5px 3px;color:var(--danger);text-decoration:underline;text-underline-offset:3px}
+#main-content #league-commish .hq-status-pop>summary::-webkit-details-marker {display:none}
+#main-content #league-commish .hq-status-pop>div {position:absolute;z-index:30;top:100%;left:0;width:min(340px,78vw);max-height:50vh;overflow:auto;background:var(--fhq-panel);color:var(--fhq-text);border:1px solid var(--fhq-rule);box-shadow:0 5px 20px #0003;border-radius:4px;padding:12px}
+#main-content #league-commish .hq-status-pop .ea-direct-recovery,#main-content #league-commish .hq-status-pop .commissioner-import-recovery {margin:0;padding:0;border:0;background:transparent!important}
+#main-content #league-commish .hq-import .hq-facts {margin:8px 0}
+#main-content #league-commish .hq-import .hq-actions {margin:12px 0}
+#main-content #league-commish .hq-import .hq-export-settings {margin:4px 0}
+#main-content #league-commish .hq-status-pop pre {white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:760px){
+  #main-content #league-commish .hq-collect,#main-content #league-commish .hq-import .hq-actions {position:relative}
+  #main-content #league-commish .hq-import details.hq-status-pop {position:static}
+  #main-content #league-commish .hq-status-pop>div {max-width:100%;width:340px}
+}
