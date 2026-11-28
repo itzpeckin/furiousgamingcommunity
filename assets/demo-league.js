@@ -14,6 +14,7 @@
     return originalFetch(input,init);
   };
   const browsing=new Set([
+    'league-theme','league-sort','nav-trigger','ribbon-shift',
     'route','profile-button','mobile-menu-toggle','mobile-overlay','sidebar-toggle','open-sidebar','close-sidebar','open-command','close-profile','close-detail','detail-back','close-value-card',
     'command-button','command-input','close-command','command-close','command-route','command-news',
     'commissioner-tab','commissioner-controls-tab','calculator-settings-tab','value-model-tab','open-gameplay-rules','roster-open','roster-close','roster-type','roster-team','roster-search','roster-more',
