@@ -457,7 +457,7 @@
       return '';
     }
     if(!state.tradeManagement?.canManage)return'';
-    return `<div class="commissioner-trade-reset-controls"><div><span class="eyebrow">Trade operations</span><strong>Trade Resets</strong><small>Reset league allowances or clear visible Trade Center history without changing Madden rosters or pick ownership.</small></div><div><button class="button button--secondary" data-live-arm-management="reset-season-trades">Reset Season Trades</button><button class="button button--danger" data-live-arm-management="reset-all-trades">Reset ALL Trades</button></div></div>${tradeManagementConfirmation()}`;
+    return `<div class="commissioner-trade-reset-controls"><button class="button button--secondary" data-live-arm-management="reset-season-trades">Reset season trade counters</button><button class="button button--danger" data-live-arm-management="reset-all-trades">Clear trade history</button></div>${tradeManagementConfirmation()}`;
   }
 
   function renderCommissionerManagement(){

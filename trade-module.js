@@ -816,7 +816,8 @@ function renderCommissionerOverview(){
     ${switches.map(([key,label])=>`<label><span>${label}</span><input type="checkbox" data-commissioner-quick-control="${key}" ${quick[key]!==false?'checked':''}></label>`).join('')}
    </div><button class="hq-link" data-commissioner-tab="controls">Edit detailed values</button></section>
    <section class="hq-card hq-operations"><h3>League operations</h3>
-    ${window.FranchiseHQ?.rosterManagement?.renderControl?.()||''}${window.FranchiseHQ?.liveTradeCenter?.renderCommissionerQuickManagement?.()||''}
+    <button type="button" class="button button--secondary" data-roster-open>Roster &amp; pick corrections</button>
+    ${window.FranchiseHQ?.liveTradeCenter?.renderCommissionerQuickManagement?.()||''}
    </section>
    ${renderLeagueDataSelector(dataSourceState)}
   </div>

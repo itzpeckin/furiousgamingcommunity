@@ -290,7 +290,7 @@
         "file": "styles.css"
       },
       {
-        "bytes": 456306,
+        "bytes": 456359,
         "file": "trade-module.js"
       },
       {
@@ -318,7 +318,7 @@
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
-        "bytes": 106075,
+        "bytes": 105863,
         "file": "league-engine/trade-center-live.js"
       },
       {
