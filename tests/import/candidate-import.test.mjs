@@ -19,7 +19,8 @@ test('compact and detailed import panels share readiness, progress, busy and liv
   const button=(html,attribute)=>html.match(new RegExp(`<button[^>]*${attribute}[^>]*>`))?.[0];
   assert.doesNotMatch(button(service.renderCompactPanel(),'data-import-latest-export'),/disabled/);
   assert.match(service.renderCompactPanel(),/data-import-in-place/);
-  assert.ok(service.renderCompactPanel().indexOf('Step 4 · Refresh')<service.renderCompactPanel().indexOf('Step 5 · Import'));
+  assert.match(service.renderCompactPanel(), /class="hq-facts hq-import-summary"[\s\S]*Latest snapshot[\s\S]*Latest export[\s\S]*data-import-in-place/);
+  assert.ok(button(service.renderCompactPanel(),'data-refresh-companion-import'));
   assert.doesNotMatch(service.renderCompactPanel(),/role="progressbar"/,'idle imports do not show a misleading 0% progress bar');
   assert.match(service.renderCompactPanel(),/Free Agents/);
   assert.match(service.renderCompactPanel(),/Unavailable/);

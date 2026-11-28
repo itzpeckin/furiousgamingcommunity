@@ -290,7 +290,7 @@
         "file": "styles.css"
       },
       {
-        "bytes": 456197,
+        "bytes": 456306,
         "file": "trade-module.js"
       },
       {
@@ -314,7 +314,7 @@
         "file": "functions/api/leagues/[leagueSlug]/transactions/canonical.js"
       },
       {
-        "bytes": 117370,
+        "bytes": 117477,
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
@@ -350,7 +350,7 @@
         "file": "functions/api/leagues/[leagueSlug]/trade-center.js"
       },
       {
-        "bytes": 58246,
+        "bytes": 58206,
         "file": "league-engine/one-click-import.js"
       },
       {

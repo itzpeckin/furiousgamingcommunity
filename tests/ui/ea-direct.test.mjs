@@ -92,8 +92,8 @@ test('archived 2028 awaiting 2029 gives Madden offseason steps and safe support 
   assert.match(card,/2028 offseason/);
   assert.match(card,/Archiving in FHQ does not advance the season in Madden/);
   assert.match(card,/advance to 2029 preseason/);
-  assert.match(card,/Import Season Schedule in Step 2/);
-  assert.match(card,/Collect League Update in Step 3/);
+  assert.match(card,/Import Season Schedule/);
+  assert.match(card,/Collect League Update/);
   assert.match(card,/Do not archive again, change the season number, or reconnect EA/);
   assert.match(card,/Prepared season: 2029/);
   assert.match(card,/EA reported season: 2028/);
@@ -112,7 +112,7 @@ test('season mismatch without diagnostics still explains the commissioner workfl
   const card=ui.markup().split('<section class="ea-direct-recovery"')[1].split('</section>')[0];
   assert.match(card,/What the commissioner should do/);
   assert.match(card,/Check the connected franchise, year and phase/);
-  assert.match(card,/Import Season Schedule in Step 2/);
+  assert.match(card,/Import Season Schedule/);
   assert.doesNotMatch(card,/2028|2029|NaN/);
 });
 
@@ -127,7 +127,7 @@ test('Madden ahead of FHQ directs one verified archive before collecting the new
   const card=ui.markup().split('<section class="ea-direct-recovery"')[1].split('</section>')[0];
   assert.match(card,/Archive the completed FHQ season/);
   assert.match(card,/verify that 2028 is complete, then use Archive Season once/);
-  assert.match(card,/Import Season Schedule in Step 2/);
+  assert.match(card,/Import Season Schedule/);
   assert.match(card,/data-ea-action="archive"/);
   assert.doesNotMatch(card,/Finish the remaining|Do not archive again, change the season/);
   ui.click({eaAction:'archive'});await settle();
@@ -374,7 +374,7 @@ test('collected EA data refreshes import controls and keeps a persistent complet
   assert.deepEqual(ui.effects(), {refreshed: 1, published: 0, scrolled: 0});
   assert.match(ui.service.renderPanel(), /EA export complete/);
   assert.match(ui.service.renderPanel(), /Continue to Import/);
-  assert.ok(ui.service.renderPanel().indexOf('ea-direct-complete') < ui.service.renderPanel().indexOf('2</span> Import season'));
+  assert.ok(ui.service.renderPanel().indexOf('ea-direct-complete') < ui.service.renderPanel().indexOf('class="hq-schedule-step"'));
   assert.doesNotMatch(ui.service.renderPanel(), /League data collection|Continue to Step 2|data-ea-action="review-import"/);
   await ui.service.refresh();
   assert.deepEqual(ui.effects(), {refreshed: 1, published: 0, scrolled: 0});
@@ -592,7 +592,7 @@ test('completed yearly schedule is shown without a regular snapshot import actio
   assert.equal(ui.effects().published, 0);
 });
 
-test('Companion instructions lead directly to Refresh without an intermediate button',async()=>{const ui=harness();await ui.service.refresh();ui.click({eaPath:'companion'});assert.match(ui.service.renderPanel(),/League Info, Rosters, and your selected weeks/);assert.match(ui.service.renderPanel(),/Collect league data/);assert.doesNotMatch(ui.service.renderPanel(),/Open Companion Import|data-ea-action="companion-import"/);});
+test('Companion instructions lead directly to Refresh without an intermediate button',async()=>{const ui=harness();await ui.service.refresh();ui.click({eaPath:'companion'});assert.match(ui.service.renderPanel(),/League Info, Rosters, and your selected weeks/);assert.match(ui.service.renderPanel(),/select Refresh to check the export/);assert.doesNotMatch(ui.service.renderPanel(),/Open Companion Import|data-ea-action="companion-import"/);});
 
 test('EA-first setup preserves the typed season through status refresh and requires an explicit collection action',async()=>{
   const ui=harness();
