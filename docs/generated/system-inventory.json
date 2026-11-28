@@ -262,7 +262,7 @@
   "files": {
     "byExtension": {
       ".bin": 1,
-      ".css": 18,
+      ".css": 19,
       ".example": 1,
       ".html": 10,
       ".jpg": 78,
@@ -276,13 +276,13 @@
       ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
-      ".webp": 11,
+      ".webp": 20,
       ".yml": 1,
       "[none]": 2
     },
     "largest": [
       {
-        "bytes": 662666,
+        "bytes": 662913,
         "file": "app.js"
       },
       {
@@ -290,7 +290,7 @@
         "file": "styles.css"
       },
       {
-        "bytes": 461335,
+        "bytes": 456197,
         "file": "trade-module.js"
       },
       {
@@ -318,7 +318,7 @@
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
-        "bytes": 105955,
+        "bytes": 105998,
         "file": "league-engine/trade-center-live.js"
       },
       {
@@ -330,7 +330,7 @@
         "file": "app/league-design.css"
       },
       {
-        "bytes": 76119,
+        "bytes": 76207,
         "file": "index.html"
       },
       {
@@ -350,7 +350,7 @@
         "file": "functions/api/leagues/[leagueSlug]/trade-center.js"
       },
       {
-        "bytes": 58226,
+        "bytes": 58246,
         "file": "league-engine/one-click-import.js"
       },
       {
@@ -362,7 +362,7 @@
         "file": "tests/import/ea-capture.test.mjs"
       }
     ],
-    "total": 935
+    "total": 945
   },
   "frontend": {
     "assets": [
@@ -388,6 +388,11 @@
       },
       {
         "path": "app/league-design.css",
+        "type": "link",
+        "versioned": true
+      },
+      {
+        "path": "app/league-layout.css",
         "type": "link",
         "versioned": true
       },
@@ -889,7 +894,7 @@
     ],
     "entrypoint": "index.html",
     "scriptCount": 99,
-    "stylesheetCount": 5
+    "stylesheetCount": 6
   },
   "functions": {
     "routeCount": 104,

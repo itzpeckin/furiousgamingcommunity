@@ -25,6 +25,7 @@
   let selectedLeagueId = '';
   let seasonDraft = '';
   let settingsOpen = false;
+  let scheduleOpen = false;
   let actionRevision = 0;
   let authScope = null;
   let pollTimer = null;
@@ -85,6 +86,7 @@
     selectedPath = HQ?.leagueTenant?.getCurrentLeague?.()?.preferredExportMethod === 'companion' ? 'companion' : 'ea-direct';
     seasonDraft = '';
     settingsOpen = false;
+    scheduleOpen = false;
     actionRevision += 1;
     authScope = currentAuthScope();
     resetSelections();
@@ -499,13 +501,15 @@
     const weekly = selectedPath === 'companion'
       ? `<button class="button button--primary" data-copy-permanent-export-url ${!exportState?.endpoint?.exportUrl||exportInfo.busy?'disabled':''}>${exportInfo.copied?'URL Copied':'Copy URL'}</button><small>In Companion, export League Info, Rosters, and your selected weeks.</small>`
       : `<button class="button button--primary" data-ea-collect="weekly" ${!connected||!verified||busy||loading||activeCollection?'disabled':''}>Collect League Update</button><small>Games, rosters and Free Agents. Offseason updates keep season history.</small>`;
-    return `<section class="card ea-direct-card" data-ea-direct-panel aria-labelledby="ea-direct-title">
-      <div class="ea-direct-header"><h3 id="ea-direct-title"><span class="madden-step-number">1</span> Choose export option</h3><span class="pill pill--${connected?'success':'neutral'}">${selectedPath==='companion'?'Companion App':esc(statusLabel)}</span></div>
+    return `<section class="ea-direct-card hq-export" data-ea-direct-panel aria-label="Export method">
       <div class="ea-direct-paths" role="group" aria-label="Madden connection method"><button type="button" data-ea-path="ea-direct" aria-pressed="${selectedPath==='ea-direct'}">EA Direct</button><button type="button" data-ea-path="companion" aria-pressed="${selectedPath==='companion'}">Companion App</button></div>
-      <div class="ea-direct-content" aria-busy="${busy||loading}">${connectionMarkup}${selectedPath==='ea-direct'?recoveryMarkup()+completionMarkup():''}
-      <section class="madden-workflow-step"><h3><span class="madden-step-number">2</span> Import season schedule <small>Once per season</small></h3><div class="madden-step-actions">${schedule}</div></section>
-      <section class="madden-workflow-step"><h3><span class="madden-step-number">3</span> Collect league data</h3><div class="madden-step-actions">${weekly}</div></section>
-      ${selectedPath==='ea-direct'?collectionMarkup():exportService?.renderNotices?.()||''}
+      <div class="ea-direct-content" aria-busy="${busy||loading}">
+      <dl class="hq-facts"><div><dt>${selectedPath==='companion'?'Export method':'EA account'}</dt><dd>${selectedPath==='companion'?'Companion App':esc(statusLabel+(connected&&state.connection?.leagueName?' · '+state.connection.leagueName:''))}</dd></div>
+      <div><dt>League update</dt><dd>${weeklyExportComplete()?'Export complete':activeCollection?'Collection in progress':connected&&verified?'Ready to collect':selectedPath==='companion'?'Companion export':'Awaiting connection'}</dd></div></dl>
+      ${connectionMarkup}${selectedPath==='ea-direct'?recoveryMarkup():''}
+      <div class="hq-schedule-step"><details class="hq-schedule-details" ${!complete||scheduleOpen?'open':''}><summary>Season schedule${complete?' · Complete':''}</summary><div class="madden-step-actions">${schedule}</div></details></div>
+      <div class="madden-step-actions hq-collect">${weekly}</div>
+      ${selectedPath==='ea-direct'?completionMarkup()+collectionMarkup():exportService?.renderNotices?.()||''}
       ${notice?`<p class="ea-direct-notice" role="status">${esc(notice)}</p>`:''}</div></section>`;
   }
 
@@ -515,6 +519,8 @@
     document.querySelectorAll('[data-ea-direct-panel]').forEach(node => {
       const details = node.querySelector?.('.ea-direct-settings');
       if (details) settingsOpen = details.open;
+      const scheduleDetails=node.querySelector?.('.hq-schedule-details');
+      if(scheduleDetails)scheduleOpen=scheduleDetails.open;
       // Background export notifications must not replace a button between
       // pointer-down and click, or destroy the address being pasted into a form.
       const input = node.querySelector?.('[name="redirectUrl"]');

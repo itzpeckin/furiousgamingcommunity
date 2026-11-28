@@ -167,7 +167,7 @@
 
   function nav(active='all'){
     const tabs=[['received','Received'],['sent','Sent'],['drafts','Drafts'],['committee','Committee'],['approved','Approved'],['rejected','Rejected'],['history','History']];
-    return `<div class="trade-center-nav"><div class="segmented-tabs">${tabs.map(([key,label])=>{const count=tabCount(key);return `<button class="${active===key?'is-active':''}" data-live-trade-tab="${key}"><span>${label}</span>${count?`<b>${count}</b>`:''}</button>`}).join('')}</div></div>`;
+    return `<nav class="league-trade-tabs" aria-label="Trade Center sections">${tabs.map(([key,label])=>{const count=tabCount(key);return `<button class="${active===key?'is-active':''}" data-live-trade-tab="${key}" ${active===key?'aria-current="page"':''}><span>${label}</span>${count?`<b>${count}</b>`:''}</button>`}).join('')}</nav>`;
   }
 
   function filteredWorkflows(tab){
