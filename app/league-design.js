@@ -4,6 +4,17 @@
   const preference='franchisehq:league-theme';
   const clubs=new Set('ari atl bal buf car chi cin cle dal den det gb hou ind jax kc lac lar lv mia min ne no nyg nyj phi pit sea sf tb ten was'.split(' '));
   const previewMatchups=new Set('bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' '));
+  // Each division sheet has four team columns and two photographed views per team.
+  // Row one faces right (away). Row two faces left (home).
+  const portraits=new Map();
+  for(const [division,teams] of Object.entries({
+    'afc-east':'buf mia ne nyj','afc-north':'bal cin cle pit',
+    'afc-south':'hou jax ind ten','afc-west':'kc den lac lv',
+    'nfc-east':'dal phi nyg was','nfc-north':'chi gb det min',
+    'nfc-south':'atl car no tb','nfc-west':'sea sf lar ari'
+  })){
+    teams.split(' ').forEach((team,column)=>portraits.set(team,{division,column}));
+  }
   const teamCode=value=>{
     const key=String(value||'').trim().toLowerCase();
     return ({wsh:'was',la:'lar',jac:'jax',oak:'lv',sd:'lac',stl:'lar'})[key]||key;
@@ -14,8 +25,19 @@
   }
   function matchupPhoto(away,home){
     const a=teamCode(away),b=teamCode(home);
-    const key=[a+'-'+b,b+'-'+a].find(pair=>previewMatchups.has(pair));
-    return key?'/assets/league-design/matchups/'+key+'.webp':'';
+    const key=a+'-'+b;
+    return previewMatchups.has(key)?'/assets/league-design/matchups/'+key+'.webp':'';
+  }
+  function matchupArtwork(away,home){
+    const photo=matchupPhoto(away,home);
+    if(photo)return '<img class="matchup-photo" src="'+photo+'" alt="">';
+    const a=teamCode(away),b=teamCode(home);
+    if(!portraits.has(a)||!portraits.has(b)||a===b)return '';
+    function portrait(team,side){
+      const {division,column}=portraits.get(team);
+      return '<span class="matchup-player" data-photo-team="'+team+'" data-photo-side="'+side+'" style="background-image:url(/assets/league-design/faceoffs/'+division+'.webp);background-position-x:'+column/3*100+'%"></span>';
+    }
+    return '<div class="matchup-photo matchup-pair" aria-hidden="true"><div class="matchup-frame">'+portrait(a,'away')+portrait(b,'home')+'</div></div>';
   }
   const collator=new Intl.Collator(undefined,{numeric:true,sensitivity:'base'});
   function comparable(value){
@@ -38,7 +60,7 @@
     if(a===null||b===null)return a===b?0:a===null?1:-1;
     return direction*(typeof a==='number'&&typeof b==='number'?a-b:collator.compare(String(a),String(b)));
   }
-  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupPhoto,compare});
+  window.FranchiseHQDesign=Object.freeze({teamLogo,matchupPhoto,matchupArtwork,compare});
   let saved;
   try{saved=localStorage.getItem(preference);}catch{}
   function theme(value){

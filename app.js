@@ -1110,13 +1110,7 @@
       const topUnit=(teamId,type)=>teamPlayers(teamId).filter(player=>type==='offense'?offensePositions.includes(player.position):defenseSet.has(player.position)).slice(0,3);
       const performers=gameSummary.gameSummaryPerformers({...featured,season:snapshot.season_year??seasonContext.season},statRows,playerRows);
       const period=canonicalScheduleLabel(featured);
-      const photo=window.FranchiseHQDesign.matchupPhoto(away.abbr,home.abbr);
-      const clubMark=team=>{
-        const logo=window.FranchiseHQDesign.teamLogo(team.abbr);
-        return logo?'<img src="'+logo+'" alt="">':'<b>'+escapeHtml(team.abbr)+'</b>';
-      };
-      const artwork=photo?'<img class="matchup-photo" src="'+photo+'" alt="">'
-        :'<div class="matchup-clubs" aria-hidden="true">'+clubMark(away)+clubMark(home)+'</div>';
+      const artwork=window.FranchiseHQDesign.matchupArtwork(away.abbr,home.abbr);
       const teamSection=team=>{
         const unit=(label,list)=>`<section class="unit"><div class="unit-title"><span>${label}</span><span>OVR</span></div><dl>${list.map(p=>`<div><dt><button class="league-player-link" data-player-id="${escapeHtml(p.id)}">${escapeHtml(p.name)}</button><small>${escapeHtml(p.position)}</small></dt><dd>${p.overall}</dd></div>`).join('')}</dl></section>`;
         const finals=(performers[String(team.id)]||[]).map(p=>`<div><dt>${escapeHtml(p.name)}<small>${escapeHtml(p.label)}</small></dt><dd>${escapeHtml(p.detail)}</dd></div>`).join('');

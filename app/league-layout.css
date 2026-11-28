@@ -41,11 +41,12 @@ html.league-design .main-content { box-sizing:border-box }
 .league-design #main-content .live-leaderboard-card .stats-team-cell { display:inline-flex; justify-content:center; align-items:center; gap:5px }
 .league-design #main-content .live-leaderboard-card .stats-player-link { min-height:0!important; padding:0!important; font:650 14px/1.3 "Segoe UI",Arial,sans-serif!important }
 
-/* Display the original preview shot without recoloring, mirroring, or logo overlays. */
+/* Retain the preview framing for both original photos and two-team compositions. */
 .league-design #main-content .league-front .hero { background:#131e31 }
-.league-design #main-content .matchup-clubs { position:absolute; inset:0 2% 0 auto; width:59%; z-index:-2; display:flex; align-items:center; justify-content:space-evenly; }
-.league-design #main-content .league-front .hero .matchup-clubs img { position:static; width:35%; height:62%; object-fit:contain; object-position:center; }
-.league-design #main-content .matchup-clubs b { color:white; font:700 32px/1 Georgia,serif }
+.league-design #main-content .matchup-pair { container-type:size; overflow:hidden; z-index:-2 }
+.matchup-frame { position:absolute; top:45%; left:50%; transform:translate(-50%,-45%); width:max(100cqw,150.6cqh); aspect-ratio:506/336; display:flex }
+.matchup-player { position:absolute; inset:0 auto 0 0; width:50.6%; background-size:400% 200%; background-position-y:0%; background-repeat:no-repeat }
+.matchup-player[data-photo-side=home] { inset:0 0 0 auto; background-position-y:100%; mask-image:linear-gradient(to right,transparent,#000 2.3%) }
 @media(min-width:701px) {
   .league-design #main-content .league-front .gameday {align-items:stretch}
   .league-design #main-content .league-front .feature {display:flex;flex-direction:column}
@@ -53,9 +54,6 @@ html.league-design .main-content { box-sizing:border-box }
 }
 .league-design #main-content .league-front .leaders {margin-top:12px}
 .league-design #main-content .league-front .leaders>.section-line { margin-top:0 }
-@media(max-width:700px) {
-  .league-design #main-content .matchup-clubs { width:70%; align-items:flex-start; padding-top:12px }
-}
 
 /* Trade Center uses the editorial tab strip in both palettes. */
 .league-design #main-content .league-trade-tabs { display:flex; flex-wrap:wrap; gap:2px; align-items:stretch; padding:0; margin:0 0 14px; border:0; border-bottom:1px solid var(--fhq-border); border-radius:0; background:transparent; box-shadow:none }

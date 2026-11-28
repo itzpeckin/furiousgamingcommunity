@@ -220,22 +220,45 @@ test('unchanged authentication refreshes cannot repeatedly replace commissioner 
  listener({detail:{...auth,membership:{role:'commissioner',leagueId:'b'},source:'refresh-succeeded'}});assert.equal(renders,2);
 });
 
-test('featured games use the approved matchup photos in either venue and team marks for uncovered games', async () => {
+test('every scheduled NFL pairing shows the away player on the left and the home player on the right', async () => {
   const window={};
   const document={documentElement:{dataset:{}},querySelector(){return null},addEventListener(){}};
   vm.runInNewContext(await source('app/league-design.js'),{window,document});
-  const {matchupPhoto}=window.FranchiseHQDesign;
-  for(const pair of 'bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' ')){
+  const {matchupPhoto,matchupArtwork}=window.FranchiseHQDesign;
+  const originals='bal-cin buf-mia chi-gb dal-phi det-min hou-jax ind-ten kc-den lar-ari sea-sf'.split(' ');
+  for(const pair of originals){
     const [away,home]=pair.split('-');
     const url='/assets/league-design/matchups/'+pair+'.webp';
     assert.equal(matchupPhoto(away,home),url);
-    assert.equal(matchupPhoto(home,away),url);
+    assert.equal(matchupPhoto(home,away),'');
     assert.equal((await readFile(new URL(url.slice(1),root))).toString('ascii',8,12),'WEBP');
   }
-  assert.equal(matchupPhoto('ATL','NYJ'),'');
-  assert.equal(matchupPhoto('unknown','MIN'),'');
+  const divisions={
+    'afc-east':'buf mia ne nyj', 'afc-north':'bal cin cle pit', 'afc-south':'hou jax ind ten', 'afc-west':'kc den lac lv',
+    'nfc-east':'dal phi nyg was', 'nfc-north':'chi gb det min', 'nfc-south':'atl car no tb', 'nfc-west':'sea sf lar ari'
+  };
+  const teams=Object.values(divisions).join(' ').split(' ');
+  for(const division of Object.keys(divisions)){
+    const bytes=await readFile(new URL('assets/league-design/faceoffs/'+division+'.webp',root));
+    assert.equal(bytes.toString('ascii',8,12),'WEBP');
+  }
+  for(const away of teams)for(const homeTeam of teams){
+    if(away===homeTeam)continue;
+    const art=matchupArtwork(away.toUpperCase(),homeTeam.toUpperCase());
+    if(originals.includes(away+'-'+homeTeam)){
+      assert.ok(art.includes(matchupPhoto(away,homeTeam)));
+      continue;
+    }
+    const halves=[...art.matchAll(/data-photo-team="([^"]+)" data-photo-side="([^"]+)" style="background-image:url\(\/assets\/league-design\/faceoffs\/([a-z-]+)\.webp\);background-position-x:([\d.]+)%"/g)];
+    assert.deepEqual(halves.map(m=>[m[1],m[2]]),[[away,'away'],[homeTeam,'home']]);
+    for(const [,team,,division,x] of halves){
+      assert.equal(divisions[division].split(' ')[Math.round(Number(x)*3/100)],team);
+    }
+  }
+  assert.equal(matchupArtwork('JAC','WSH'),matchupArtwork('jax','was'));
+  assert.equal(matchupArtwork('LA','OAK'),matchupArtwork('lar','lv'));
+  assert.equal(matchupArtwork('unknown','MIN'),'');
   const home=await source('app.js');
-  assert.match(home,/matchupPhoto\(away.abbr,home.abbr\)/);
-  assert.match(home,/clubMark\(away\)\+clubMark\(home\)/);
+  assert.match(home,/matchupArtwork\(away.abbr,home.abbr\)/);
   assert.doesNotMatch(home,/matchupHelmet/);
 });
