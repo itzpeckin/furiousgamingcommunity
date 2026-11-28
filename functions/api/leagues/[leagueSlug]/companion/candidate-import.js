@@ -107,7 +107,7 @@ async function runForSource(db, leagueId, destinationId, fingerprint) {
 }
 
 async function activeSnapshot(db, leagueId) {
-  return db.prepare(`SELECT active.snapshot_id,snapshot.week_index,snapshot.season_year,snapshot.created_at,snapshot.manifest_json,
+  return db.prepare(`SELECT active.snapshot_id,active.activated_at,snapshot.week_index,snapshot.season_year,snapshot.created_at,snapshot.manifest_json,
       (SELECT linked.game_year_id FROM game_year_snapshots linked
         WHERE linked.league_id=active.league_id AND linked.snapshot_id=active.snapshot_id LIMIT 1) game_year_id,
       (SELECT destination.franchise_season_id
@@ -355,6 +355,8 @@ async function publicState(current, options = {}) {
     activeSnapshotId:active?.snapshot_id || null,
     discordScheduleSync:await latestDiscordScheduleSync(current.db,current.league.id),
     activeSnapshotPeriod:snapshotCurrentPeriod(active),
+    activeSnapshotSeasonYear:active?.season_year??null,
+    activeSnapshotActivatedAt:active?.activated_at??null,
     activeSnapshotWeek:active?.week_index === null || active?.week_index === undefined ? null : Number(active.week_index),
     phases:CANDIDATE_IMPORT_PHASES,
     private:!publicCandidateRun(run)?.activationPerformed,

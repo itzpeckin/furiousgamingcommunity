@@ -276,13 +276,13 @@
       ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
-      ".webp": 20,
+      ".webp": 28,
       ".yml": 1,
       "[none]": 2
     },
     "largest": [
       {
-        "bytes": 662913,
+        "bytes": 662838,
         "file": "app.js"
       },
       {
@@ -314,7 +314,7 @@
         "file": "functions/api/leagues/[leagueSlug]/transactions/canonical.js"
       },
       {
-        "bytes": 117477,
+        "bytes": 117475,
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
@@ -350,11 +350,11 @@
         "file": "functions/api/leagues/[leagueSlug]/trade-center.js"
       },
       {
-        "bytes": 58206,
+        "bytes": 59992,
         "file": "league-engine/one-click-import.js"
       },
       {
-        "bytes": 50943,
+        "bytes": 51077,
         "file": "functions/api/leagues/[leagueSlug]/companion/candidate-import.js"
       },
       {
@@ -362,7 +362,7 @@
         "file": "tests/import/ea-capture.test.mjs"
       }
     ],
-    "total": 945
+    "total": 953
   },
   "frontend": {
     "assets": [

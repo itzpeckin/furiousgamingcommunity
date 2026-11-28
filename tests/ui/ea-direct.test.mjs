@@ -277,13 +277,14 @@ test('unconfirmed EA collection start discovers retained job with GET before all
   assert.match(ui.markup(),/Check Collection/);
 });
 
-test('renewed Madden session rejection and unverified week do not prescribe reconnect',async()=>{
+test('stopped EA sessions and request failures direct commissioners to sign out and back in, while unverified weeks retry',async()=>{
   const ui=harness();
-  for(const code of ['EA_MADDEN_SESSION_REJECTED','EA_CURRENT_PERIOD_UNAVAILABLE']){
+  for(const code of ['EA_REQUEST_FAILED','EA_MADDEN_SESSION_REJECTED','EA_CURRENT_PERIOD_UNAVAILABLE']){
     ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'stopped',mode:'weekly',status:'failed',code}});
     await ui.service.refresh();
     const card=ui.markup().split('<section class="ea-direct-recovery"')[1].split('</section>')[0];
-    assert.match(card,/Try Collection Again/);assert.doesNotMatch(card,/data-ea-action="begin"/);
+    if(code==='EA_CURRENT_PERIOD_UNAVAILABLE'){assert.match(card,/Try Collection Again/);}
+    else {assert.match(card,/Sign out of EA Direct[\s\S]*sign back in[\s\S]*Collect League Data/);assert.match(ui.markup(),/class="hq-status-pop"><summary[^>]*>Error</);}
   }
 });
 
@@ -374,7 +375,7 @@ test('collected EA data refreshes import controls and keeps a persistent complet
   assert.deepEqual(ui.effects(), {refreshed: 1, published: 0, scrolled: 0});
   assert.match(ui.service.renderPanel(), /EA export complete/);
   assert.match(ui.service.renderPanel(), /Continue to Import/);
-  assert.ok(ui.service.renderPanel().indexOf('ea-direct-complete') < ui.service.renderPanel().indexOf('class="hq-schedule-step"'));
+  assert.match(ui.service.renderPanel(), /data-ea-collect="weekly"[^>]*>Collect League Data<\/button><span class="hq-status"[^>]*>Complete/);
   assert.doesNotMatch(ui.service.renderPanel(), /League data collection|Continue to Step 2|data-ea-action="review-import"/);
   await ui.service.refresh();
   assert.deepEqual(ui.effects(), {refreshed: 1, published: 0, scrolled: 0});
@@ -387,6 +388,7 @@ test('opening a completed weekly export refreshes readiness; failures retain com
   ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'finished',mode:'weekly',status:'completed',readyToImport:true,completedAt:'2026-10-23T16:10:18Z',coverage:{collectedDatasets:52}}});
   ui.hq.oneClickImport.refreshWorkspace=async()=>{throw Error('Readiness unavailable');};
   await ui.service.refresh();
+  assert.match(ui.markup(),/class="hq-status"[^>]*>Complete - <time datetime="2026-10-23T16:10:18Z">/);
   assert.match(ui.markup(),/52 datasets collected/);
   assert.match(ui.markup(),/Your export is saved/);
   assert.doesNotMatch(ui.markup(),/Collection status is unavailable|Collection stopped/);
@@ -425,11 +427,11 @@ test('actual EA, export URL and import services replace the previous live export
   const runtime=vm.createContext({window,console,URL,AbortController,Date,CustomEvent:class{constructor(type){this.type=type;}},setTimeout:()=>1,clearTimeout(){},fetch:async(url,options)=>Response.json(await request(url,options)),document:{querySelectorAll:()=>[],querySelector:()=>null,addEventListener(){}}});
   for(const file of ['permanent-export-url.js','one-click-import.js','ea-direct.js'])vm.runInContext(await readFile(new URL('../../league-engine/'+file,import.meta.url),'utf8'),runtime);
   await HQ.oneClickImport.refreshWorkspace();await HQ.eaDirect.refresh();
-  assert.match(HQ.oneClickImport.renderCompactPanel(),/disabled>Latest Export Live/);
+  assert.match(HQ.oneClickImport.renderCompactPanel(),/disabled>Import collected data/);
   completed=true;await HQ.eaDirect.pollCollection();
   assert.equal(HQ.oneClickImport.diagnostics().state.source.discoverySessionId,'new-session');
   assert.equal(HQ.leagueExportUrl.diagnostics().state.latestExport.sessionId,'new-session');
-  assert.match(HQ.oneClickImport.renderCompactPanel(),/data-import-in-place >Import Latest Export/);
+  assert.match(HQ.oneClickImport.renderCompactPanel(),/data-import-in-place >Import collected data/);
   assert.match(HQ.eaDirect.renderPanel(),/Continue to Import/);
   assert.ok(requests.every(r=>r.method==='GET'));
 });

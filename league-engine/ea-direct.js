@@ -113,7 +113,7 @@
     if (status === 403) return {...result, title: 'Commissioner access required',
       message: 'Check that you are in the correct league. Ask a league owner to verify your role in People & Teams.', action: null};
     if (['EA_RECONNECT_REQUIRED', 'CREDENTIAL_UNAVAILABLE'].includes(code)) return {...result,
-      title: 'Reconnect your EA account', message: 'FHQ cannot use the saved EA connection. Select Reconnect EA Account, finish sign-in and select your franchise, then collect again. Previously imported data remains available.', action: 'begin', label: 'Reconnect EA Account'};
+      title: 'Reconnect your EA account', message: 'Your EA sign-in needs to be renewed. Sign out of EA Direct, sign back in, select the same franchise, and run Collect League Data again. Previously imported data remains available.', action: 'begin', label: 'Reconnect EA Account'};
     if (['SETUP_EXPIRED', 'INVALID_STATE'].includes(code)) return {...result, title: 'Restart EA sign-in',
       message: 'This sign-in setup is no longer valid. Start a fresh sign-in and use the return address from that new attempt.', action: 'begin', label: 'Restart EA Sign-in'};
     if (['INVALID_REDIRECT', 'INVALID_CODE'].includes(code)) return {...result, title: 'Paste the complete EA return address',
@@ -160,15 +160,20 @@
       title: 'Collection is retrying this step',
       message: 'FHQ hit a temporary problem with this collection step and is retrying it. Progress will update automatically. Your existing league data is unchanged.',
       severity: 'status', action: 'check-collection', label: 'Check Collection'};
+    const stopped = collection?.status === 'failed' && operation === 'collection';
+    if ((stopped || operation === 'start') && ['EA_REQUEST_FAILED','EA_MADDEN_SESSION_REJECTED'].includes(code)) return {...result,
+      title: 'EA did not complete the export',
+      message: 'Sign out of EA Direct using Disconnect EA Account, sign back in with Connect EA Account, select the same franchise, then run Collect League Data again.',
+      action:state?.status === 'connected'?'disconnect':'begin',label:state?.status === 'connected'?'Disconnect EA Account':'Connect EA Account'};
     if (['EA_MADDEN_SESSION_REJECTED', 'EA_TEMPORARILY_UNAVAILABLE'].includes(code)) return {...result,
       title: code === 'EA_MADDEN_SESSION_REJECTED' ? 'Madden could not open the data session' : 'EA did not complete this data request',
-      message: active ? 'The collection has not finished. Check its progress before starting another attempt. Reconnecting is not required by this error.' : 'Wait briefly, then try the step again. If it repeats, copy the support details for FHQ support. Reconnecting is not required by this error.',
+      message: active ? 'The collection is still running. Check its progress before starting another attempt.' : 'EA was temporarily unavailable. Try the collection again. If it fails again, sign out of EA Direct and sign back in before collecting.',
       action: active ? 'check-collection' : collection ? 'retry-collection' : 'refresh', label: active ? 'Check Collection' : collection ? 'Try Collection Again' : 'Check Connection'};
     if (operation === 'monitor' || operation === 'start') return {...result,
       title: 'Collection status is unavailable', message: 'FHQ cannot confirm collection progress right now. The collection may still be running. Check its status before reconnecting or starting another export.',
       checkRequired: true, action: collection?.id ? 'check-collection' : 'refresh', label: collection?.id ? 'Check Collection' : 'Check Collection Status'};
     if (collection && terminalStatuses.has(collection.status)) return {...result, title: 'Collection stopped',
-      message: 'This collection did not finish. Try the collection again once. If it stops again, copy the support details for FHQ support. A new EA sign-in is not indicated by this error.', action: 'retry-collection', label: 'Try Collection Again'};
+      message: 'The export stopped before it completed. Try the collection again. If it fails again, sign out of EA Direct, sign back in, then run Collect League Data.', action: 'retry-collection', label: 'Try Collection Again'};
     if (code) result.message = safeMessage(error.message);
     return result;
   }
@@ -252,7 +257,7 @@
       if (!payload || !stillCurrent(token) || revision !== actionRevision) return null;
       state = connectionState(payload);
       if (payload.latestSync?.id) {
-        collection = {...collection, ...payload.latestSync};
+        collection = {...(collection?.id===payload.latestSync.id?collection:{}), ...payload.latestSync};
         schedulePoll(token);
       } else if (state.status === 'connected') {
         const latest = await api('sync', 'GET', undefined, token);
@@ -457,11 +462,18 @@
     return `<section class="ea-direct-collection" aria-label="EA collection status"><div class="ea-direct-collection__heading"><strong>${title}</strong><span>${esc(collection.status || 'Starting')}</span></div><p role="status">${esc(collection.code ? 'See the recovery action above.' : collection.message ? safeMessage(collection.message) : collection.step || (finished ? 'Collection finished.' : 'Collecting data from EA…'))}</p>${!finished && percent !== null ? `<progress max="100" value="${percent}" aria-label="EA collection progress">${percent}%</progress>` : ''}${coverageMarkup(collection.coverage)}<div class="ea-direct-actions">${!finished ? '<button class="button button--ghost" type="button" data-ea-action="check-collection">Check Collection</button>' : ''}${collection.readyToImport && collection.mode !== 'preview' ? '<span>Export complete. Use Refresh below, then Import Latest Export.</span>' : ''}</div></section>`;
   }
 
-  function completionMarkup() {
-    if (!weeklyExportComplete()) return '';
-    const preparing = refreshingExportId === collection.id;
-    const datasets = Number(collection.coverage?.collectedDatasets);
-    return `<section class="ea-direct-complete" aria-label="Completed EA export"><h4 role="status">EA export complete</h4><p>Your league update was collected successfully. You do not need to collect it again.</p>${collection.completedAt ? `<p>Completed: ${esc(date(collection.completedAt))}${Number.isFinite(datasets) && datasets > 0 ? ` · ${datasets} datasets collected` : ''}</p>` : ''}<p>${preparing ? 'Updating import readiness…' : exportRefreshFailed ? 'Your export is saved. Select Continue to Import to check import readiness again.' : 'Continue to the import controls below. Select Import Latest Export to publish the saved update, or review its status if already imported.'}</p><div class="ea-direct-actions"><button type="button" class="button button--primary" data-ea-action="continue-import" ${preparing ? 'disabled' : ''}>${preparing ? 'Updating Import Controls…' : 'Continue to Import'}</button></div><details><summary>Collection details</summary>${coverageMarkup(collection.coverage)}<pre>${esc(supportDetails())}</pre></details></section>`;
+  function collectionBadge(issue) {
+    if (issue && issue.severity!=='status') {
+      return '<details class="hq-status-pop"><summary aria-label="Export error details">Error</summary><div>'+recoveryMarkup()+'</div></details>';
+    }
+    if (weeklyExportComplete()) {
+      const timestamp=collection.completedAt;
+      const time=timestamp&&Number.isFinite(Date.parse(timestamp))?' - <time datetime="'+esc(timestamp)+'">'+esc(date(timestamp))+'</time>':'';
+      return '<span class="hq-status" role="status" aria-label="EA export complete">Complete'+time+'</span>';
+    }
+    if (collection?.status==='cancelled') return '<span class="hq-status" role="status">Cancelled</span>';
+    if (issue?.severity==='status'||(collection&&!terminalStatuses.has(collection.status))) return '<span class="hq-status" role="status">Collecting…</span>';
+    return '';
   }
 
   function setupMarkup() {
@@ -494,23 +506,33 @@
     const connectionMarkup = selectedPath === 'companion' ? ''
       : loading && !state ? '<p role="status">Checking EA connection…</p>'
       : state?.configured === false ? '<p>EA Direct is unavailable. Choose Companion App.</p>'
-      : connected ? `<details class="ea-direct-settings" ${settingsOpen?'open':''}><summary>${esc(state.connection?.leagueName || 'Connected franchise')} · ${esc(state.connection?.personaName || 'Connected profile')} · Connection settings</summary><small>Last collected: ${esc(date(state.connection?.lastSyncedAt))}</small><div class="ea-direct-actions"><button class="button button--ghost" data-ea-collect="preview" ${disabled}>Test Connection</button><button class="button button--ghost" data-ea-action="refresh" ${disabled}>Refresh Connection</button><button class="button button--ghost" data-ea-action="begin" ${busy?'disabled':''}>${activeAction==='begin'?'Starting EA sign-in…':'Reconnect EA Account'}</button><button class="button button--ghost" data-ea-action="disconnect" ${busy?'disabled':''}>${activeAction==='disconnect'?'Disconnecting…':'Disconnect EA Account'}</button></div></details>`
+      : connected ? `<details class="ea-direct-settings" ${settingsOpen?'open':''}><summary>Connection settings</summary><small>${esc(state.connection?.personaName||'')} · Last collected: ${esc(date(state.connection?.lastSyncedAt))}</small><div class="ea-direct-actions"><button class="button button--ghost" data-ea-collect="preview" ${disabled}>Test Connection</button><button class="button button--ghost" data-ea-action="refresh" ${disabled}>Refresh Connection</button><button class="button button--ghost" data-ea-action="begin" ${busy?'disabled':''}>Reconnect EA Account</button></div></details>`
       : setupMarkup();
     const schedule = selectedPath === 'companion' ? exportService?.renderWorkflowScheduleControls?.() || '<p>Loading schedule…</p>'
       : `${complete ? '<span class="pill pill--success">18 weeks · 272 games · Complete</span>' : ''}${!prepared && connected && exportState ? '<form data-ea-form="season" class="ea-direct-form"><label class="field"><span>Madden franchise season number</span><input name="sourceSeasonId" value="'+esc(seasonDraft)+'" required pattern="[A-Za-z0-9._:-]{1,80}" placeholder="Exact season number in Madden"><small>One-time confirmation for this franchise.</small></label><button type="submit" class="button button--primary" '+disabled+'>Confirm &amp; Import Season Schedule</button></form>' : '<button class="button button--secondary" data-ea-collect="yearly" '+(!connected||busy||loading||activeCollection||!exportState?'disabled':'')+'>'+(complete?'Update Season Schedule':'Import Season Schedule')+'</button>'}`;
     const weekly = selectedPath === 'companion'
       ? `<button class="button button--primary" data-copy-permanent-export-url ${!exportState?.endpoint?.exportUrl||exportInfo.busy?'disabled':''}>${exportInfo.copied?'URL Copied':'Copy URL'}</button><small>In Companion, export League Info, Rosters, and your selected weeks. Then select Refresh to check the export.</small>`
-      : `<button class="button button--primary" data-ea-collect="weekly" ${!connected||!verified||busy||loading||activeCollection?'disabled':''}>Collect League Update</button><small>Games, rosters and Free Agents. Offseason updates keep season history.</small>`;
+      : `<button class="button button--primary" data-ea-collect="weekly" ${!connected||!verified||busy||loading||activeCollection?'disabled':''}>Collect League Data</button>`;
+    const ea=selectedPath==='ea-direct';
+    const issue=ea?currentProblem():null;
+    const details=ea&&weeklyExportComplete()
+      ? `<p>${Number.isFinite(collection.coverage?.collectedDatasets)?esc(collection.coverage.collectedDatasets)+' datasets collected.':''}</p>${coverageMarkup(collection.coverage)}<button class="text-button" data-ea-action="continue-import">Continue to Import</button>`:'';
+    const scheduleRequired=ea?connected&&!verified:!complete;
+    const updateState=ea?(activeCollection?'Collection in progress':weeklyExportComplete()&&!issue?'Export collected':connected&&verified?'Ready to collect':'Awaiting setup'):'Companion export';
     return `<section class="ea-direct-card hq-export" data-ea-direct-panel aria-label="Export method">
-      <div class="ea-direct-paths" role="group" aria-label="Madden connection method"><button type="button" data-ea-path="ea-direct" aria-pressed="${selectedPath==='ea-direct'}">EA Direct</button><button type="button" data-ea-path="companion" aria-pressed="${selectedPath==='companion'}">Companion App</button></div>
+      <div class="ea-direct-paths" role="group" aria-label="Madden connection method"><button type="button" data-ea-path="ea-direct" aria-pressed="${ea}">EA Direct</button><button type="button" data-ea-path="companion" aria-pressed="${!ea}">Companion App</button></div>
       <div class="ea-direct-content" aria-busy="${busy||loading}">
-      <dl class="hq-facts"><div><dt>${selectedPath==='companion'?'Export method':'EA account'}</dt><dd>${selectedPath==='companion'?'Companion App':esc(statusLabel+(connected&&state.connection?.leagueName?' · '+state.connection.leagueName:''))}</dd></div>
-      <div><dt>League update</dt><dd>${weeklyExportComplete()?'Export complete':activeCollection?'Collection in progress':connected&&verified?'Ready to collect':selectedPath==='companion'?'Companion export':'Awaiting connection'}</dd></div></dl>
-      ${connectionMarkup}${selectedPath==='ea-direct'?recoveryMarkup():''}
-      ${selectedPath==='ea-direct'?completionMarkup():''}
-      <div class="hq-schedule-step"><details class="hq-schedule-details" ${!complete||scheduleOpen?'open':''}><summary>Season schedule${complete?' · Complete':''}</summary><div class="madden-step-actions">${schedule}</div></details></div>
-      <div class="madden-step-actions hq-collect">${weekly}</div>
-      ${selectedPath==='ea-direct'?collectionMarkup():exportService?.renderNotices?.()||''}
+      <dl class="hq-facts"><div><dt>${ea?'EA account':'Export method'}</dt><dd>${ea?esc(statusLabel+(connected&&state.connection?.leagueName?' · '+state.connection.leagueName:'')):'Companion App'}</dd></div>
+      <div><dt>League update</dt><dd>${esc(updateState)}</dd></div></dl>
+      ${!connected?connectionMarkup:''}
+      <div class="madden-step-actions hq-collect">${weekly}${ea?collectionBadge(issue):''}
+      ${ea&&connected?`<button class="button button--secondary" data-ea-action="disconnect" ${busy?'disabled':''}>${activeAction==='disconnect'?'Disconnecting…':'Disconnect EA Account'}</button>`:''}</div>
+      ${ea&&exportRefreshFailed&&weeklyExportComplete()?'<p role="status">Your export is saved. <button class="text-button" data-ea-action="continue-import">Refresh import readiness</button></p>':''}
+      ${issue?.severity==='status'?recoveryMarkup():''}
+      ${ea&&!terminalStatuses.has(collection?.status)?collectionMarkup():!ea?exportService?.renderNotices?.()||'':''}
+      <details class="hq-export-settings" ${scheduleRequired?'open':''}><summary>Export settings &amp; details</summary>${connected?connectionMarkup:''}
+      <details class="hq-schedule-details" ${scheduleRequired||scheduleOpen?'open':''}><summary>Season schedule${complete?' · Complete':''}</summary><div class="madden-step-actions">${schedule}</div></details>
+      ${details}${ea&&collection&&collection.mode!=='weekly'&&terminalStatuses.has(collection.status)?collectionMarkup():''}</details>
       ${notice?`<p class="ea-direct-notice" role="status">${esc(notice)}</p>`:''}</div></section>`;
   }
 
@@ -520,6 +542,8 @@
     document.querySelectorAll('[data-ea-direct-panel]').forEach(node => {
       const details = node.querySelector?.('.ea-direct-settings');
       if (details) settingsOpen = details.open;
+      const settingsExpanded=node.querySelector?.('.hq-export-settings')?.open;
+      const errorExpanded=node.querySelector?.('.hq-status-pop')?.open;
       const scheduleDetails=node.querySelector?.('.hq-schedule-details');
       if(scheduleDetails)scheduleOpen=scheduleDetails.open;
       // Background export notifications must not replace a button between
@@ -532,6 +556,10 @@
       const end = focused?.selectionEnd;
       node.outerHTML = renderPanel();
       const replacement = document.querySelector?.('[data-ea-direct-panel]');
+      const nextSettings=replacement?.querySelector?.('.hq-export-settings');
+      if(nextSettings&&settingsExpanded)nextSettings.open=true;
+      const nextError=replacement?.querySelector?.('.hq-status-pop');
+      if(nextError&&errorExpanded)nextError.open=true;
       const nextDetails = replacement?.querySelector?.('.ea-direct-settings');
       if (nextDetails) nextDetails.open = settingsOpen;
       const nextInput = replacement?.querySelector?.('[name="redirectUrl"]');
@@ -577,7 +605,7 @@
     if (action === 'retry-collection') collect(collection?.mode || 'weekly');
     if (action === 'schedule') {
       const details = panel.querySelector?.('.hq-schedule-details');
-      if (details) details.open = true;
+      if (details) { const settings=details.closest?.('.hq-export-settings'); if(settings)settings.open=true; details.open=true; }
       panel.querySelector?.('[data-ea-collect="yearly"], [name="sourceSeasonId"]')?.focus?.();
     }
     if (action === 'archive') document.querySelector?.('[data-game-year-archive-panel]')?.scrollIntoView?.({block:'center'});

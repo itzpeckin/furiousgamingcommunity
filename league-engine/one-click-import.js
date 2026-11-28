@@ -692,12 +692,32 @@
     const historicalBackfill=coverage.importMode==='historical-backfill';
     const threadLabel=threadSync?.reviewRequired?'Needs review':['failed','partial'].includes(threadSync?.status)?'Needs attention':['complete','completed'].includes(threadSync?.status)?'Ready':threadSync?.status==='not-required'?'Not required':threadSync?.scheduled?'Running':'Pending';
     const connectionService=exportUrlService();
+    const period=state?.activeSnapshotPeriod;
+    const season=period?.seasonYear??state?.activeSnapshotSeasonYear;
+    const week=period?.week??state?.activeSnapshotWeek??latestExport.activeSnapshotWeek;
+    const stageLabel={preseason:'Preseason ',playoffs:'Playoffs '}[period?.stage]||'';
+    const periodLabel=period?.stage==='offseason'?'Offseason':week!=null?stageLabel+'Week '+week:'';
+    const snapshotLabel=[season?'Season '+season:'',periodLabel].filter(Boolean).join(' · ')||'Awaiting import';
+    const published=live||latestExportLive;
+    const error=lastOutcome&&['error','warning'].includes(lastOutcome.tone);
+    let status='';
+    if(error||run?.status==='failed'){
+      const message=recoveryMarkup()||'<p>The import stopped during '+esc(phaseLabel(activePhase))+'. Review the latest import details and retry.</p>';
+      status='<details class="hq-status-pop"><summary aria-label="Import error details">'+(lastOutcome?.tone==='warning'?'Needs attention':'Error')+'</summary><div>'+message+'</div></details>';
+    }else if(published){
+      const timestamp=run?.completedAt||latestExport.activatedAt||state?.activeSnapshotActivatedAt;
+      const when=timestamp&&Number.isFinite(Date.parse(timestamp))?' - <time datetime="'+esc(timestamp)+'">'+esc(dateLabel(timestamp))+'</time>':'';
+      status='<span class="hq-status" role="status">Complete'+when+'</span>';
+    }
+    const compactLabel=runLabel==='Import Latest Export'||runLabel==='Latest Export Live'?'Import collected data':runLabel;
+
     return `<section class="commissioner-command-panel commissioner-command-import" data-compact-import-panel aria-label="Import collected Madden data">
-      <dl class="hq-facts hq-import-summary"><div><dt>Latest snapshot</dt><dd>${esc(state?.activeSnapshotPeriod?.stage==='offseason'?'Offseason':state?.activeSnapshotWeek!=null?'Week '+state.activeSnapshotWeek:latestExport.activeSnapshotWeek!=null?'Week '+latestExport.activeSnapshotWeek:'Awaiting import')}</dd></div><div><dt>Latest export</dt><dd>${esc(live||latestExportLive?'Live':exportStatusLabel)}</dd></div></dl>
-      <div class="hq-actions"><button class="button button--primary" data-import-latest-export data-import-in-place ${runDisabled?'disabled':''}>${esc(runLabel)}</button><button class="button button--ghost" data-refresh-companion-import ${busy||connection.busy?'disabled':''}>Refresh</button></div>
-      ${run?.status==='running'||run?.status==='failed'?`<div class="commissioner-command-import__progress" aria-live="polite"><div><span><small>CURRENT STEP</small><strong>${esc(phaseLabel(activePhase))}</strong></span><b>${phaseProgress}%</b></div><div class="commissioner-import-progress-track" role="progressbar" aria-label="${esc(phaseLabel(activePhase))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${phaseProgress}"><span style="width:${phaseProgress}%"></span></div></div>`:''}
+      <dl class="hq-facts hq-import-summary"><div><dt>Latest snapshot</dt><dd>${esc(snapshotLabel)}</dd></div><div><dt>Export ready</dt><dd>${esc(published||exportStatus==='awaiting-export'?'No pending export':exportStatusLabel)}</dd></div></dl>
+      <div class="hq-actions"><button class="button button--primary" data-import-latest-export data-import-in-place ${runDisabled?'disabled':''}>${esc(compactLabel)}</button>${status}</div>
+      ${run?.status==='running'?`<div class="commissioner-command-import__progress" aria-live="polite"><div><span><small>CURRENT STEP</small><strong>${esc(phaseLabel(activePhase))}</strong></span><b>${phaseProgress}%</b></div><div class="commissioner-import-progress-track" role="progressbar" aria-label="${esc(phaseLabel(activePhase))}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${phaseProgress}"><span style="width:${phaseProgress}%"></span></div></div>`:''}
       ${seasonOpeningControls()}
-      <details class="commissioner-import-details"><summary>View latest import details</summary>
+      <details class="commissioner-import-details"><summary>Latest import details</summary>
+      <button class="button button--ghost" data-refresh-companion-import ${busy||connection.busy?'disabled':''}>Refresh</button>
       <div class="commissioner-import-glance" aria-label="Latest import summary">
         <span><small>Live week</small><strong>${esc(state?.activeSnapshotPeriod?.stage==='offseason'?'Offseason':state?.activeSnapshotWeek??latestExport.activeSnapshotWeek??'—')}</strong></span>
         <span><small>Captured week</small><strong>${esc(coverage.currentPeriod?.stage==='preseason'?('Preseason Week '+coverage.currentPeriod.week):coverage.nonPlayingPeriod?'Offseason':coverage.currentWeek??latestExport.capturedWeek??'—')}</strong></span>
@@ -712,9 +732,8 @@
         <span><small>Rosters</small><strong>${rosterCarryForward?'Carried forward':'Updated from export'}</strong></span>
         <span><small>Free Agents</small><strong>${esc(freeAgentLabel)}</strong></span>
         <span><small>Discord threads</small><strong>${esc(threadLabel)}</strong></span>
-      </div>${historicalBackfill?'<p class="commissioner-import-detail-note"><strong>Historical backfill:</strong> completed earlier weeks are being added without moving the active week.</p>':''}${rosterCarryForward?'<p class="commissioner-import-detail-note"><strong>Roster carried forward:</strong> league info, games, results, standings, and weekly statistics can update while the retained roster remains authoritative.</p>':''}${actionableSourceWarnings.length?`<div class="commissioner-import-detail-warning"><strong>Needs attention</strong><ul>${actionableSourceWarnings.map(value=>`<li>${esc(value)}</li>`).join('')}</ul></div>`:''}</details>
-      ${recoveryMarkup()}
-      <details class="commissioner-import-details"><summary>Export URL security</summary>${connectionService?.renderSecurityControls?.()||''}</details>
+      </div>${historicalBackfill?'<p class="commissioner-import-detail-note"><strong>Historical backfill:</strong> completed earlier weeks are being added without moving the active week.</p>':''}${rosterCarryForward?'<p class="commissioner-import-detail-note"><strong>Roster carried forward:</strong> league info, games, results, standings, and weekly statistics can update while the retained roster remains authoritative.</p>':''}${actionableSourceWarnings.length?`<div class="commissioner-import-detail-warning"><strong>Needs attention</strong><ul>${actionableSourceWarnings.map(value=>`<li>${esc(value)}</li>`).join('')}</ul></div>`:''}
+      <details class="commissioner-import-details"><summary>Export URL security</summary>${connectionService?.renderSecurityControls?.()||''}</details></details>
     </section>`;
   }
 
@@ -787,7 +806,16 @@
 
   function rerender() {
     document.querySelectorAll('[data-one-click-import-panel]').forEach(node=>{ node.outerHTML=renderPanel(); });
-    document.querySelectorAll('[data-compact-import-panel]').forEach(node=>{ node.outerHTML=renderCompactPanel(); });
+    document.querySelectorAll('[data-compact-import-panel]').forEach(node=>{
+      const expanded=node.querySelector?.('.commissioner-import-details')?.open;
+      const errorExpanded=node.querySelector?.('.hq-status-pop')?.open;
+      const host=node.parentElement;
+      node.outerHTML=renderCompactPanel();
+      const next=host?.querySelector?.('[data-compact-import-panel]');
+      const details=next?.querySelector('.commissioner-import-details'),issue=next?.querySelector('.hq-status-pop');
+      if(details&&expanded)details.open=true;
+      if(issue&&errorExpanded)issue.open=true;
+    });
   }
 
   document.addEventListener('click', event=>{

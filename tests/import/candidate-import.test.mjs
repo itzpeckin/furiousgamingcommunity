@@ -19,7 +19,7 @@ test('compact and detailed import panels share readiness, progress, busy and liv
   const button=(html,attribute)=>html.match(new RegExp(`<button[^>]*${attribute}[^>]*>`))?.[0];
   assert.doesNotMatch(button(service.renderCompactPanel(),'data-import-latest-export'),/disabled/);
   assert.match(service.renderCompactPanel(),/data-import-in-place/);
-  assert.match(service.renderCompactPanel(), /class="hq-facts hq-import-summary"[\s\S]*Latest snapshot[\s\S]*Latest export[\s\S]*data-import-in-place/);
+  assert.match(service.renderCompactPanel(), /class="hq-facts hq-import-summary"[\s\S]*Latest snapshot[\s\S]*Export ready[\s\S]*data-import-in-place/);
   assert.ok(button(service.renderCompactPanel(),'data-refresh-companion-import'));
   assert.doesNotMatch(service.renderCompactPanel(),/role="progressbar"/,'idle imports do not show a misleading 0% progress bar');
   assert.match(service.renderCompactPanel(),/Free Agents/);
@@ -45,7 +45,7 @@ test('compact and detailed import panels share readiness, progress, busy and liv
   await service.refresh();
   assert.match(button(service.renderCompactPanel(),'data-import-latest-export'),/disabled/);
   assert.doesNotMatch(service.renderCompactPanel(),/role="progressbar"/);
-  assert.match(service.renderCompactPanel(),/Latest Export Live/);
+  assert.match(service.renderCompactPanel(),/No pending export/);
   for(const status of ['not-started','failed','partial','review-required']){
     payload.discordScheduleSync={status};await service.refresh();
     for(const html of [service.renderCompactPanel(),service.renderPanel()]){
