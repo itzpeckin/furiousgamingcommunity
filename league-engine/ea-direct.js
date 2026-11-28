@@ -167,13 +167,13 @@
       action:state?.status === 'connected'?'disconnect':'begin',label:state?.status === 'connected'?'Disconnect EA Account':'Connect EA Account'};
     if (['EA_MADDEN_SESSION_REJECTED', 'EA_TEMPORARILY_UNAVAILABLE'].includes(code)) return {...result,
       title: code === 'EA_MADDEN_SESSION_REJECTED' ? 'Madden could not open the data session' : 'EA did not complete this data request',
-      message: active ? 'The collection has not finished. Check its progress before starting another attempt. Check again after the current attempt finishes.' : 'Wait briefly, then try the step again. If it repeats, copy the support details for FHQ support. Check again after the current attempt finishes.',
+      message: active ? 'The collection is still running. Check its progress before starting another attempt.' : 'EA was temporarily unavailable. Try the collection again. If it fails again, sign out of EA Direct and sign back in before collecting.',
       action: active ? 'check-collection' : collection ? 'retry-collection' : 'refresh', label: active ? 'Check Collection' : collection ? 'Try Collection Again' : 'Check Connection'};
     if (operation === 'monitor' || operation === 'start') return {...result,
       title: 'Collection status is unavailable', message: 'FHQ cannot confirm collection progress right now. The collection may still be running. Check its status before reconnecting or starting another export.',
       checkRequired: true, action: collection?.id ? 'check-collection' : 'refresh', label: collection?.id ? 'Check Collection' : 'Check Collection Status'};
     if (collection && terminalStatuses.has(collection.status)) return {...result, title: 'Collection stopped',
-      message: 'This collection did not finish. Try the collection again once. If it stops again, copy the support details for FHQ support. If this recurs, sign out of EA Direct, sign back in, and run Collect League Data again.', action: 'retry-collection', label: 'Try Collection Again'};
+      message: 'The export stopped before it completed. Try the collection again. If it fails again, sign out of EA Direct, sign back in, then run Collect League Data.', action: 'retry-collection', label: 'Try Collection Again'};
     if (code) result.message = safeMessage(error.message);
     return result;
   }

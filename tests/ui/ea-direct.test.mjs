@@ -388,6 +388,7 @@ test('opening a completed weekly export refreshes readiness; failures retain com
   ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'finished',mode:'weekly',status:'completed',readyToImport:true,completedAt:'2026-10-23T16:10:18Z',coverage:{collectedDatasets:52}}});
   ui.hq.oneClickImport.refreshWorkspace=async()=>{throw Error('Readiness unavailable');};
   await ui.service.refresh();
+  assert.match(ui.markup(),/class="hq-status"[^>]*>Complete - <time datetime="2026-10-23T16:10:18Z">/);
   assert.match(ui.markup(),/52 datasets collected/);
   assert.match(ui.markup(),/Your export is saved/);
   assert.doesNotMatch(ui.markup(),/Collection status is unavailable|Collection stopped/);
