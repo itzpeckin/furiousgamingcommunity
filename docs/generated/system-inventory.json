@@ -282,7 +282,7 @@
     },
     "largest": [
       {
-        "bytes": 663124,
+        "bytes": 663128,
         "file": "app.js"
       },
       {
@@ -326,7 +326,7 @@
         "file": "functions/api/leagues/[leagueSlug]/game-year-transition.js"
       },
       {
-        "bytes": 75694,
+        "bytes": 75826,
         "file": "index.html"
       },
       {
