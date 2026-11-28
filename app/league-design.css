@@ -50,7 +50,8 @@ html.league-design {
 .league-flyout a {display:flex;gap:6px;align-items:center;min-height:27px;padding:3px 6px;border-radius:3px;color:var(--ink);font-weight:600}
 .league-flyout a img {object-fit:contain;flex-shrink:0}
 .league-flyout a:is(:hover,:focus-visible) {color:var(--accent);background:var(--selected)}
-#league-menu-standings {grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}
+#league-menu-standings {display:block;width:min(220px,100%);padding:6px}
+#league-menu-standings a {padding:8px 10px}
 .league-design [hidden] {display:none!important}
 .league-design :is(h1,h2,h3,h4) {font-family:Georgia,"Times New Roman",serif;letter-spacing:-.025em}
 .league-design .page-heading {border-bottom:1px solid var(--rule);padding-bottom:12px;margin:0 0 16px;flex-wrap:wrap}
@@ -178,15 +179,12 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 .league-front .hero {display:flex;align-items:flex-end;color:white}
 .league-front .hero h2 {margin:0;color:white}
 .league-front .hero img {object-fit:cover}
-.league-front .matchup-marks {position:absolute;inset:0 0 0 35%;z-index:-2;display:flex;align-items:center;justify-content:space-evenly;background:linear-gradient(110deg,#23364c,#182538)}
-.league-front .matchup-marks .mini-team {width:38%;height:70%;position:relative;background:none;border:0}
-.league-front .matchup-marks img {width:100%;height:100%;inset:0;z-index:auto;object-fit:contain}
 .league-front .mini-team {width:22px;height:18px;min-width:0;flex:none;background:none;border:0}
 .league-front .club {display:inline-flex;align-items:center;gap:5px}
 .league-front .stand table,.league-front .leader table {width:100%;min-width:0}
 .league-front .league-player-link {padding:0;border:0;background:transparent;color:inherit;text-align:left;font:inherit;cursor:pointer}
 .league-front .league-player-link:hover {color:var(--accent);text-decoration:underline}
-.league-front .team-panels {flex:auto}
+.league-front .team-panels {flex:none}
 .league-front .arrows button {border:1px solid var(--line);border-radius:4px;background:var(--card);padding:0 8px;cursor:pointer;color:var(--text)}
 .league-front .leader-grid {min-width:0}
 .league-front .leader {min-width:0;overflow:auto}
@@ -253,7 +251,7 @@ html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content 
   background:linear-gradient(112deg,color-mix(in srgb,var(--banner-a) 25%,white),color-mix(in srgb,var(--banner-a) 11%,#f6f8fb) 52%,color-mix(in srgb,var(--banner-b) 21%,white))!important;color:#121e30!important;text-shadow:none!important;
 }
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__watermark,html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__watermark--logo{
-  opacity:.8!important;mix-blend-mode:multiply;filter:brightness(.77) saturate(1.06)!important;
+  opacity:.43!important;mix-blend-mode:multiply;filter:brightness(.80) saturate(1.06)!important;
 }
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__watermark{
   mask-image:linear-gradient(to bottom,black 0%,black 50%,rgba(0,0,0,.58) 66%,rgba(0,0,0,.14) 86%,rgba(0,0,0,.1));
@@ -261,9 +259,6 @@ html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content 
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero--watermark::after{color:color-mix(in srgb,var(--team) 66%,#172439)!important;opacity:.32!important;mask-image:linear-gradient(180deg,black 42%,rgba(0,0,0,.4) 86%)}
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__copy,html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__record,
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__identity,html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__overall{isolation:isolate}
-html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__copy::before,html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__record::before{
-  content:"";position:absolute;inset:-12px -16px;z-index:-1;background:rgba(247,249,252,.90);box-shadow:0 0 17px 12px rgba(247,249,252,.90);border-radius:12px;pointer-events:none
-}
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__copy,html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__record{position:relative}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]){background:var(--bg);color:var(--ink);--canvas:var(--bg);--canvas-2:var(--bg);--surface:var(--card);--surface-2:var(--soft);--surface-3:var(--selected);--border:var(--line);--line-soft:var(--line);--text:var(--ink);--text-2:var(--ink);--muted-2:var(--muted);--accent-rgb:var(--study-rgb);--radius:6px;--radius-sm:5px;--radius-xs:4px;--success:#79d2a6;--warning:#f6c767;--danger:#ff9b93;font-family:"Segoe UI",Arial,sans-serif;padding-top:20px}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]){--accent-rgb:var(--study-rgb);--success:#216749;--warning:#855515;--danger:#992d38}
@@ -283,7 +278,7 @@ html[data-theme=light] :is(#main-content [data-league-page=players],.league-desi
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .value-card-close{color:var(--ink)!important;background:var(--card)!important;border-color:var(--line)!important}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-teamline,:is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-nameblock,:is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-bio-strip,:is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__overall{color:white}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved::before{background:transparent!important}
-html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved :is(.canonical-player-teamline,.canonical-player-nameblock,.canonical-player-bio-strip,.canonical-player-hero__overall) :is(h2,p,b,strong,span){color:#121e30!important;text-shadow:0 1px 3px #fff,0 0 8px rgba(255,255,255,.95)!important}
+html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved :is(.canonical-player-teamline,.canonical-player-nameblock,.canonical-player-bio-strip,.canonical-player-hero__overall) :is(h2,p,b,strong,span){color:#121e30!important;text-shadow:none!important}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved .canonical-player-hero__image{opacity:1!important;filter:contrast(1.10) brightness(.9)!important}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-image-placeholder{color:#182d44!important;background:rgba(242,246,251,.82)!important;border-color:#8191a4!important}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__watermark--logo{mask-image:linear-gradient(to right,black 45%,rgba(0,0,0,.74) 76%,rgba(0,0,0,.2))}
@@ -295,9 +290,7 @@ html[data-theme=light] :is(#main-content [data-league-page=players],.league-desi
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-watermark-image{opacity:1!important;filter:none!important}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved .canonical-player-hero__overall b{color:#152132!important;background:#ffffffdf!important;border-color:#a4b2c3!important}
 html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__watermark{mask-image:linear-gradient(to bottom,black 0%,black 43%,rgba(0,0,0,.5) 61%,rgba(0,0,0,.18) 76%,rgba(0,0,0,.12) 100%)}
-html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__copy::before,html[data-theme=light] :is(#main-content [data-league-page=teams],#main-content [data-league-page=my-team]) .team-hero__record::before{background:radial-gradient(ellipse,rgba(248,249,251,.87) 32%,rgba(248,249,251,0) 74%);inset:-24px -36px;box-shadow:none}
 html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-nameblock,html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-teamline{background:transparent!important;box-shadow:none}
-html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__identity::before{content:"";position:absolute;z-index:-1;inset:-12px -24px;pointer-events:none;background:radial-gradient(ellipse at 45% 55%,rgba(248,250,252,.92) 20%,rgba(248,250,252,.56) 53%,transparent 76%)}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) :is(.canonical-game-log-controls,.value-card-dialog,.canonical-dashboard-card,.canonical-player-panel){min-width:0}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-ability-list article span,:is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-empty span,:is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-empty strong{color:var(--muted)!important}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) :is(.table-team,.roster-player-name,.player-directory-pagination) small{color:var(--muted)}
@@ -307,7 +300,7 @@ html[data-theme=light] :is(#main-content [data-league-page=players],.league-desi
 /* Keep the team artwork visible when the source has no usable portrait. */
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__image:has(.canonical-player-image-placeholder:not([hidden])){align-items:flex-end!important;justify-content:flex-end!important;filter:none!important}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero__image .canonical-player-image-placeholder:not([hidden]){display:grid!important;place-items:center;width:clamp(40px,5vw,62px)!important;height:clamp(40px,5vw,62px)!important;margin:0 12px 16px 0;border:2px solid white!important;border-radius:50%!important;background:#1a2a41!important;color:white!important;font:750 clamp(14px,2vw,23px)/1 "Segoe UI",Arial,sans-serif!important;letter-spacing:.02em;opacity:1!important;text-shadow:none!important;box-shadow:0 2px 9px #0e203635}
-html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved:has(.canonical-player-image-placeholder:not([hidden])) .canonical-player-hero__watermark--logo{opacity:.91!important;mask-image:linear-gradient(90deg,black 0%,black 67%,rgba(0,0,0,.5) 100%)}
+html[data-theme=light] :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-hero--approved:has(.canonical-player-image-placeholder:not([hidden])) .canonical-player-hero__watermark--logo{opacity:.46!important;mask-image:linear-gradient(90deg,black 0%,black 67%,rgba(0,0,0,.5) 100%)}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .canonical-player-topbar>span{margin-right:44px}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .directory-player-link{color:inherit;font-weight:inherit}
 :is(#main-content [data-league-page=players],.league-design [data-value-card-modal]) .directory-player-link:is(:hover,:focus-visible){color:var(--accent);text-decoration:underline}
@@ -461,3 +454,178 @@ html.league-design :is(#main-content,[data-value-card-modal]) table td .dev-badg
 .league-design [data-league-page=standings] .segmented-tabs {max-width:100%;white-space:normal}
 .league-design [data-league-page=commissioner] :is(.card,.workspace-tab,.dashboard-card,.settings-card,.import-card,.commish-panel,.commish-card,.operation-card,.filter-bar) {color:var(--ink);border-color:var(--line);background:var(--card)}
 .league-design [data-league-page=schedule] :is(.game-card,.schedule-matchup-card,.schedule-game-card,.schedule-confidence-shell),.league-design [data-league-page=stats] :is(.live-leader-card,.live-leaderboard-card) {color:var(--ink);border-color:var(--line);background:var(--card)}
+
+/* Keep league navigation independent of legacy sidebar and utility-button sizing. */
+.league-design header.topbar {
+  min-height:42px!important; height:auto; padding:5px max(2%,calc((100vw - 1560px)/2))!important; align-items:center;
+}
+.league-design header.topbar :is(.utility-action,.command-search,.notification-button,.profile-button) {
+  display:inline-flex; align-items:center; justify-content:center; box-sizing:border-box;
+  min-height:30px!important; height:30px; margin:0!important; padding:0 11px!important; line-height:1;
+  border:1px solid var(--line); border-radius:4px!important; box-shadow:none;
+  background:var(--card); color:var(--ink); font:600 13px/1.1 "Segoe UI",Arial,sans-serif!important;
+}
+.league-design header.topbar :is(.command-search,.notification-button,.profile-button) {
+  width:32px; min-width:0!important; padding:0!important; gap:0;
+}
+.league-design header.topbar :is(.profile-copy,.profile-caret,.command-search span,.command-search kbd) {display:none}
+.league-design header.topbar .profile-button .avatar {width:22px;height:22px;font-size:11px}
+.league-design .topbar__left,.league-design .topbar__right {align-items:center;gap:6px}
+.league-design .topbar__left .command-search {margin-left:5px}
+.league-design .league-account-context {display:grid;gap:4px;padding:8px 12px;color:var(--muted);font-size:12px}
+.league-design .league-account-context .live-chip {width:fit-content;height:auto;padding:2px 0;border:0;background:transparent;color:var(--ink)}
+.league-design .league-established {
+  display:flex;align-items:center;gap:12px;color:var(--muted);font:italic 16px/1.4 Georgia,serif;
+}
+.league-design .league-established::before,.league-design .league-established::after {
+  content:"";width:64px;height:1px;background:var(--line);
+}
+.league-design .league-masthead .league-card {gap:5px;padding:18px 0 15px}
+.league-design .league-masthead .league-nav-group {
+  position:static;align-items:stretch;justify-content:center;border-bottom:3px solid transparent;
+}
+.league-design .nav-list .league-nav-group>:is(a,button) {
+  flex:0 0 auto;min-width:0;width:auto;padding:8px 0 5px!important;border:0;border-radius:0;
+}
+.league-design .nav-list .league-nav-group>.league-menu-trigger {padding-inline:3px 7px!important;min-height:32px!important}
+.league-design .league-menu-trigger span {
+  height:7px;width:7px;border:solid currentColor;border-width:0 1.5px 1.5px 0;transform:translateY(-2px) rotate(45deg);
+}
+.league-design .league-menu-trigger[aria-expanded=true] span {transform:translateY(2px) rotate(225deg)}
+.league-design .nav-list .league-nav-group:has(>.is-active,>[aria-expanded=true],>:focus-visible) {border-bottom-color:var(--accent)}
+.league-design .nav-list .league-nav-group:has(>[aria-expanded=true])>:is(a,button) {color:var(--accent)}
+.league-design .league-flyout {
+  right:auto;display:block;max-width:100%;overflow:auto;overscroll-behavior:contain;
+  border-top:2px solid var(--accent);text-align:start;
+}
+#league-menu-teams {width:min(730px,100%);padding:14px 18px}
+#league-menu-teams section+section {margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+#league-menu-teams h2 {margin:0 0 5px;font:750 13px/1.3 "Segoe UI",Arial,sans-serif;color:var(--accent);letter-spacing:.05em}
+#league-menu-teams h3 {margin:2px 6px 4px;font:700 11px/1.35 "Segoe UI",Arial,sans-serif}
+.league-division-grid {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.league-design .league-flyout a {font:600 14px/1.25 "Segoe UI",Arial,sans-serif;text-decoration:none}
+@media(max-width:700px) {
+  .league-division-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .league-design .league-flyout a {min-height:32px}
+  .league-design header.topbar {justify-content:center;gap:5px 10px}
+  .league-design .topbar__right {justify-content:center;flex-wrap:wrap}
+  .league-design header.topbar .utility-action {font-size:12px!important;padding-inline:7px!important}
+}
+
+/* The home feature and standings tables size to their contents in both themes. */
+#main-content .league-front .gameday {align-items:start}
+#main-content .league-front :is(.panel,.team-card) {padding:0!important;min-width:0;margin:0;border-radius:4px!important;box-shadow:none}
+#main-content .league-front .feature {display:block}
+#main-content .league-front .hero {
+  padding:0;min-height:0;height:clamp(212px,20vw,294px);width:100%;
+}
+#main-content .league-front .hero .matchup-photo {
+  display:block;position:absolute;inset:0 0 0 auto;width:70%;height:100%;object-fit:cover;object-position:50% 45%;
+}
+#main-content .league-front .team-panels {align-items:start;grid-auto-rows:max-content}
+#main-content .league-front .team-card {border:0;border-top:3px solid var(--club);border-radius:0!important;padding:0 12px 5px!important}
+#main-content .league-front .team-card+.team-card {border-left:1px solid var(--line)}
+#main-content .league-front .team-title {padding:10px 0 6px}
+#main-content .league-front .team-title h3 {font-size:clamp(16px,1.4vw,22px)}
+#main-content .league-front .feature-actions {margin:0;padding:5px 12px;min-height:32px}
+#main-content .league-front .unit dl>div {padding:3px 0;min-height:0}
+#main-content .league-front .standings {display:grid;grid-template: auto auto / minmax(0,1fr);gap:8px;height:auto}
+#main-content .league-front .stand {display:block}
+#main-content .league-front .stand-head {padding:6px 10px}
+#main-content .league-front .stand :is(th,td) {
+  padding:1px 7px!important;height:20px;line-height:1.2;font-size:13px!important;border:0;border-radius:0;vertical-align:middle;
+}
+#main-content .league-front .stand th {font-size:10px!important;height:19px}
+#main-content .league-front table .league-sort {min-height:0;height:auto;line-height:inherit}
+#main-content .league-front .stand .club {display:inline-flex;gap:5px;padding:0;border:0;vertical-align:middle}
+#main-content .league-front .stand .mini-team,.league-design .stats-team-cell .mini-team {
+  background:none!important;border:0!important;box-shadow:none!important;border-radius:0;filter:none;overflow:visible;
+}
+#main-content .league-front .stand .mini-team {width:20px;height:17px}
+#main-content .league-front .stand .mini-team img,.league-design .stats-team-cell .mini-team img {width:100%;height:100%;object-fit:contain;filter:none}
+#main-content .league-front .leader :is(th,td) {padding:4px 6px!important;line-height:1.25}
+@media(max-width:700px) {
+  #main-content .league-front .hero {height:clamp(200px,42vw,250px)}
+  #main-content .league-front .hero .matchup-photo {width:100%}
+  #main-content .league-front .team-card {padding-inline:8px!important}
+}
+
+#main-content .live-leaderboard-card .stats-player-link,
+#main-content .live-leader-copy button {color:var(--ink);background:transparent;text-shadow:none}
+#main-content .live-leaderboard-card .stats-player-link:is(:hover,:focus-visible),
+#main-content .live-leader-copy button:is(:hover,:focus-visible) {color:var(--accent);text-decoration:underline}
+#main-content :is(.live-leaderboard-card td small,.live-leader-copy small,.live-leader-copy span,.live-leader-card>em) {color:var(--muted)}
+#main-content .live-leaderboard-card :is(td,th) {padding:6px 10px!important;height:auto;line-height:1.25}
+#main-content .stats-team-cell .mini-team {width:22px;height:22px}
+
+#main-content [data-market-page] .live-block-player-row {
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--trade-team-primary,var(--accent));
+  border-radius:5px;box-shadow:none;transform:none;
+}
+#main-content [data-market-page] .live-block-player-row::before,
+#main-content [data-market-page] .live-block-player-row::after {content:none}
+#main-content [data-market-page] .live-block-player-row:is(:hover,:focus-within) {background:var(--row-hover)}
+#main-content [data-market-page] :is(.live-block-player-row__metrics,.trade-detail-asset__metrics) {
+  background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:4px;box-shadow:none;
+}
+#main-content [data-market-page] :is(.live-block-player-row__metrics,.trade-detail-asset__metrics)>span {border-color:var(--line)}
+#main-content [data-market-page] .live-block-player-row__market {
+  background:transparent;color:var(--ink);border:0;box-shadow:none;
+}
+#main-content [data-market-page] button.live-block-player-row__market:is(:hover,:focus-visible) {background:var(--soft)}
+#main-content [data-market-page] .live-block-player-row__market>i {color:var(--accent)}
+#main-content [data-market-page] .live-block-player-row__brand :is(img,.mini-team),
+#main-content [data-market-page] .live-block-player-row__photo {box-shadow:none;filter:none}
+#main-content [data-market-page] :is(.live-block-player-row__photo--empty,.trade-detail-asset__photo--empty,.live-trade-picker-photo--empty,.drawer-player-card__photo--empty,.trade-builder-portrait--empty) {
+  display:grid;place-items:center;align-self:center;margin:0;color:var(--muted);background:var(--soft);
+  border:1px solid var(--line);border-radius:4px;font-size:13px;font-weight:700;filter:none;
+}
+
+.league-design .public-demo-notice {background:var(--card);border-color:var(--line);color:var(--ink)}
+.league-design .public-demo-notice span {color:var(--muted)}
+#main-content [data-league-page=commissioner] .league-source-option {background:var(--card);color:var(--ink);border-color:var(--line)}
+#main-content [data-league-page=commissioner] .league-source-option.is-selected {background:var(--selected);border-color:var(--accent)}
+#main-content [data-league-page=commissioner] :is(.ea-direct-settings small,.league-source-option__content small) {color:var(--muted)}
+
+/* Legacy league density rules use important declarations on every heading, button and table cell. */
+.league-design .league-masthead [data-active-league-name] {font:700 clamp(30px,3.6vw,56px)/1.08 Georgia,serif!important}
+.league-design .league-masthead .nav-list .nav-item {min-height:36px!important;padding:9px 7px 6px!important}
+.league-design .league-masthead .league-nav-group>.nav-item {padding-inline:0!important}
+#main-content .page-heading h1 {font:700 clamp(34px,3.5vw,52px)/1.08 Georgia,serif!important}
+#main-content .league-front .hero h2 {font:700 clamp(30px,2.95vw,54px)/1.07 Georgia,serif!important;letter-spacing:-.04em}
+#main-content .league-front .stand-head h3 {font:700 clamp(15px,1.13vw,19px)/1.2 Georgia,serif!important}
+#main-content .league-front .stand th button {font:inherit!important}
+#main-content .league-front .team-title h3 {font:700 clamp(16px,1.4vw,22px)/1.2 Georgia,serif!important}
+#main-content .league-front .unit dt small {font:500 11px/1.15 "Segoe UI",Arial,sans-serif!important}
+#main-content .league-front .feature-actions .text-button {padding:4px 0!important;min-height:26px!important;color:var(--accent);font-weight:700}
+#main-content [data-market-page] :is(.block-manager-row,.block-manager-team-hero) {background:var(--card);border-color:var(--line);box-shadow:none}
+#main-content [data-market-page] .block-manager-row.is-targeted {border-color:var(--accent)}
+#main-content [data-market-page] .block-manager-team-hero::after {content:none}
+#main-content [data-market-page] .block-manager-team-hero>div {color:var(--ink)}
+#main-content [data-market-page] .block-manager-team-hero em {color:var(--muted)}
+#main-content [data-market-page] :is(.block-drawer,.block-drawer__header,.block-drawer__footer,.drawer-player-card) {background:var(--card)!important;color:var(--ink)}
+#main-content [data-market-page] .block-drawer__body {background:var(--canvas)!important}
+#main-content [data-market-page] .block-drawer :is(input,select,textarea) {background:var(--card)!important;color:var(--ink)!important;border-color:var(--line)!important}
+
+#main-content [data-league-page=commissioner] {
+  --surface-raised:var(--fhq-panel);--text-primary:var(--fhq-text);--text-secondary:var(--fhq-secondary);
+}
+#main-content [data-league-page=commissioner] :is(.commissioner-roster-control,.commissioner-command-metrics>:is(button,div,article,a),.league-source-option) {
+  background:var(--fhq-panel)!important;color:var(--fhq-text)!important;border-color:var(--fhq-border)!important;
+}
+#main-content [data-league-page=commissioner] :is(.commissioner-command-metrics>:is(button,div,article,a),.league-source-option):is(:hover,:focus-visible,.is-selected) {
+  background:var(--fhq-hover)!important;border-color:var(--fhq-action)!important;
+}
+#main-content .ea-direct-paths button[aria-pressed=true] {background:var(--fhq-action);color:var(--fhq-on-action)}
+
+#main-content [data-league-page=commissioner] :is(.commissioner-roster-control,.commissioner-command-metrics) small {color:var(--fhq-secondary)!important;opacity:1}
+
+.league-design .league-utility-links {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+@media(max-width:700px) {
+  .league-design header.topbar {display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 6px}
+  .league-design .topbar .topbar__left {width:auto;grid-area:1/1}
+  .league-design .topbar .topbar__right {display:contents}
+  .league-design .topbar .notification-shell {grid-area:1/2}
+  .league-design .topbar .profile-button {grid-area:1/3}
+  .league-design .topbar .league-utility-links {grid-area:2/1/3/-1;justify-content:flex-start;gap:4px}
+}

@@ -276,13 +276,13 @@
       ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
-      ".webp": 10,
+      ".webp": 11,
       ".yml": 1,
       "[none]": 2
     },
     "largest": [
       {
-        "bytes": 663128,
+        "bytes": 662666,
         "file": "app.js"
       },
       {
@@ -318,7 +318,7 @@
         "file": "tests/import/candidate-import.test.mjs"
       },
       {
-        "bytes": 105844,
+        "bytes": 105955,
         "file": "league-engine/trade-center-live.js"
       },
       {
@@ -326,7 +326,11 @@
         "file": "functions/api/leagues/[leagueSlug]/game-year-transition.js"
       },
       {
-        "bytes": 75826,
+        "bytes": 81137,
+        "file": "app/league-design.css"
+      },
+      {
+        "bytes": 76119,
         "file": "index.html"
       },
       {
@@ -336,10 +340,6 @@
       {
         "bytes": 74471,
         "file": "functions/_lib/discord-read-model.js"
-      },
-      {
-        "bytes": 69494,
-        "file": "app/league-design.css"
       },
       {
         "bytes": 64258,
@@ -362,7 +362,7 @@
         "file": "tests/import/ea-capture.test.mjs"
       }
     ],
-    "total": 934
+    "total": 935
   },
   "frontend": {
     "assets": [
@@ -1747,13 +1747,14 @@
     "hardCodedFgc": {
       "files": [
         "FHQ-6126-index.html",
+        "app/league-design.js",
         "config/tenant-data-contract.json",
         "functions/_lib/draft-pick-source-data.js",
         "functions/api/leagues/[leagueSlug]/ea-direct/discovery-plan.js",
         "migrations/legacy/0001_cloud_platform_foundation.sql",
         "migrations/legacy/0001_create_leagues.sql"
       ],
-      "occurrences": 10
+      "occurrences": 11
     },
     "ownerTb": {
       "files": [
