@@ -1,6 +1,7 @@
 import { canonicalDocumentRedirect } from "./_lib/origin.js";
 import { AUTH_CONSTANTS, getCookie, hashToken, verifyMutationCsrf } from "./_lib/auth.js";
 import { publicDemoResponse } from './_lib/public-demo.js';
+import { safeErrorDiagnostic } from './_lib/error-diagnostics.js';
 
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
@@ -70,7 +71,7 @@ function applySecurityHeaders(response, id, request, durationMs = null) {
   headers.set("permissions-policy", "camera=(), microphone=(), geolocation=(), payment=(), usb=()");
   headers.set("cross-origin-opener-policy", "same-origin-allow-popups");
   headers.set("content-security-policy-report-only", CSP_REPORT_ONLY);
-  headers.set("x-franchisehq-release", "8.0.3");
+  headers.set("x-franchisehq-release", "8.2.40");
   if (durationMs !== null) headers.set("server-timing", `franchisehq;dur=${Math.max(0,Math.round(durationMs))}`);
   if (new URL(request.url).protocol === "https:") {
     headers.set("strict-transport-security", "max-age=31536000; includeSubDomains");
@@ -85,7 +86,8 @@ function applySecurityHeaders(response, id, request, durationMs = null) {
 function safeApiFailure(id, status = 500) {
   return new Response(JSON.stringify({
     ok: false,
-    error: "The request could not be completed.",
+    error: "FranchiseHQ could not complete this request. Check its status before trying again. If this continues, share the support reference below.",
+    code: "FHQ_SERVICE_ERROR",
     requestId: id
   }), {
     status,
@@ -230,7 +232,7 @@ export async function onRequest(context) {
   try {
     response = await context.next();
   } catch (error) {
-    console.error(JSON.stringify({event:"unhandled_request_failure",requestId:id,route,method:context.request.method,errorName:error?.name||"Error"}));
+    console.error(JSON.stringify({event:"unhandled_request_failure",requestId:id,route,method:context.request.method,...safeErrorDiagnostic(error)}));
     response = pathname.startsWith("/api/")
       ? safeApiFailure(id)
       : new Response("FranchiseHQ could not load this page.", { status: 500 });

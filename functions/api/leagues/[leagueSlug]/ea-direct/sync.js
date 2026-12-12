@@ -1,5 +1,6 @@
 /* FHQ_BUILD: 8.0.10 */
 import { json } from '../../../../_lib/cloud-platform.js';
+import { safeEaClientDiagnostic, EaClientError } from '../../../../_lib/ea-client.js';
 import { eaWeeklyReady, publicEaSeasonDiagnostic } from '../../../../_lib/ea-direct.js';
 import { createRandomToken, hashToken } from '../../../../_lib/auth.js';
 import { authorizedEaState, configured, readEaBody, fail, eaErrorResponse, activeEaConnection, sealEa, jobScope } from '../../../../_lib/ea-direct.js';
@@ -7,9 +8,13 @@ import { authorizedEaState, configured, readEaBody, fail, eaErrorResponse, activ
 export function publicEaJob(row){
   if(!row)return null;
   let result={};try{result=JSON.parse(row.result_json||'{}');}catch{}
+  const latest=(Array.isArray(result.retryHistory)?result.retryHistory:[]).at(-1);
+  const retained=new EaClientError(row.error_code||'EA_REQUEST_FAILED','');
+  retained.diagnostic=latest?.provider;
+  const diagnostic=row.error_code?safeEaClientDiagnostic(retained):null;
   const publishing=row.status==='completed'&&row.mode==='yearly'&&result.readyToImport&&result.yearlyScheduleImportId&&!result.importWorkflowId&&!row.error_code;
   return{id:row.id,mode:row.mode,status:publishing?'running':row.status,step:publishing?'Starting season schedule import':row.step,progress:Number(row.progress||0),message:row.message,
-    code:row.error_code,coverage:result.coverage||null,readyToImport:Boolean(result.readyToImport),
+    code:row.error_code,retryable:row.error_code?latest?.retryable===true:false,...(diagnostic?{diagnostic,referenceId:row.id}:{}),coverage:result.coverage||null,readyToImport:Boolean(result.readyToImport),
     ...(row.error_code==='EA_SEASON_MISMATCH'?{seasonDiagnostic:publicEaSeasonDiagnostic(result.seasonDiagnostic)}:{}),
     previewVerified:Boolean(result.previewVerified),importWorkflowId:result.importWorkflowId||null,private:row.mode==='preview',activationPerformed:false,
     createdAt:row.created_at,completedAt:row.completed_at};

@@ -236,7 +236,7 @@ test('progress retry is cancelled when the league or authentication changes',asy
 for(const code of ['EA_TEMPORARILY_UNAVAILABLE','EA_CONNECTION_FAILED','EA_TIMEOUT','EA_REQUEST_FAILED'])
 test(`running ${code} reports a retry and clears on success`,async()=>{
   const ui=harness();
-  ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'job-recovery',mode:'weekly',status:'running',code}});
+  ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'job-recovery',mode:'weekly',status:'running',code,retryable:true}});
   await ui.service.refresh();
   assert.match(ui.markup(),/Collection is retrying this step/);
   assert.match(ui.markup(),/role="status"><h4>Collection is retrying/);
@@ -277,14 +277,16 @@ test('unconfirmed EA collection start discovers retained job with GET before all
   assert.match(ui.markup(),/Check Collection/);
 });
 
-test('stopped EA sessions and request failures direct commissioners to sign out and back in, while unverified weeks retry',async()=>{
+test('only rejected EA credentials prompt reconnect; provider outages and malformed requests retain the connection',async()=>{
   const ui=harness();
-  for(const code of ['EA_REQUEST_FAILED','EA_MADDEN_SESSION_REJECTED','EA_CURRENT_PERIOD_UNAVAILABLE']){
-    ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'stopped',mode:'weekly',status:'failed',code}});
+  for(const code of ['EA_REQUEST_FAILED','EA_MADDEN_SESSION_REJECTED','EA_CURRENT_PERIOD_UNAVAILABLE','EA_RECONNECT_REQUIRED']){
+    ui.respond(async path=>path.endsWith('/connection')?connected():{job:{id:'stopped',mode:'weekly',status:'failed',code,
+      diagnostic:{step:'token-refresh',httpStatus:400,providerCode:'INVALID_REQUEST'},referenceId:'stopped'}});
     await ui.service.refresh();
     const card=ui.markup().split('<section class="ea-direct-recovery"')[1].split('</section>')[0];
-    if(code==='EA_CURRENT_PERIOD_UNAVAILABLE'){assert.match(card,/Try Collection Again/);}
-    else {assert.match(card,/Sign out of EA Direct[\s\S]*sign back in[\s\S]*Collect League Data/);assert.match(ui.markup(),/class="hq-status-pop"><summary[^>]*>Error</);}
+    if(code==='EA_RECONNECT_REQUIRED')assert.match(card,/Reconnect EA Account/);
+    else assert.doesNotMatch(card,/Disconnect EA Account|sign back in/);
+    assert.match(card,/Failed step: token-refresh/);
   }
 });
 
@@ -646,4 +648,13 @@ test('yearly completion monitors its server-created import without posting anoth
   await ui.service.pollCollection();
   assert.deepEqual(monitored,['durable-import']);assert.ok(ui.requests.every(r=>r.options.method==='GET'));
   assert.match(ui.service.renderPanel(),/Automatic import progress/);
+});
+
+
+test('maintenance reconnect status overrides a retained older generic collection error',async()=>{
+  const ui=harness();
+  ui.respond(async path=>path.endsWith('/connection')?{...connected(),status:'reconnect-required'}:{job:{id:'old-job',status:'failed',code:'EA_REQUEST_FAILED'}});
+  await ui.service.refresh();
+  const card=ui.markup().split('<section class="ea-direct-recovery"')[1].split('</section>')[0];
+  assert.match(card,/Reconnect your EA account/);assert.match(card,/Reconnect EA Account/);
 });

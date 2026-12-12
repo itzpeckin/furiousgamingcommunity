@@ -281,3 +281,80 @@ test('season mismatch finishes the EA job with safe diagnostics and preserves th
     assert.equal(responses.length,0);
   }finally{globalThis.fetch=originalFetch;crypto.subtle.digest=originalDigest;f.sqlite.close();}
 });
+
+async function renewalFixture(){
+  const f=await fixture();
+  const credential=await sealEa(f.env,'ea-connection:a:conn',{accessToken:'old-access',refreshToken:'old-refresh',expiresAt:'2000-01-01'});
+  f.sqlite.prepare(`INSERT INTO ea_direct_connections(id,league_id,connected_by,status,platform,persona_id,persona_name,external_league_id,external_league_name,credential_cipher) VALUES('conn','a','user-a','connected','ps5','123','Coach','1234','League',?)`).run(credential);
+  f.connection=()=>f.sqlite.prepare("SELECT * FROM ea_direct_connections WHERE id='conn'").get();
+  return f;
+}
+
+test('idle renewal saves rotated credentials without collecting or publishing and is not repeated before due',async()=>{
+  const {maintainEaConnections}=await import('../../functions/_lib/ea-renewal.js');
+  const f=await renewalFixture(),original=globalThis.fetch;let requests=0;
+  try{
+    globalThis.fetch=async()=>{requests++;return Response.json({access_token:'new-access',refresh_token:'new-refresh',expires_in:3600});};
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'renewed');
+    assert.equal((await openEa(f.env,'ea-connection:a:conn',f.connection().credential_cipher)).refreshToken,'new-refresh');
+    assert.equal(f.connection().renewal_lease,null);
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'idle');
+    assert.equal(requests,1);
+    assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM ea_direct_collection_jobs').get().n,0);
+    assert.equal(f.sqlite.prepare('SELECT COUNT(*) n FROM league_active_snapshots').get().n,0);
+  }finally{globalThis.fetch=original;f.sqlite.close();}
+});
+
+test('foreground and background renewal share one lease; disconnect wins over a late renewal',async()=>{
+  const {renewEaConnection}=await import('../../functions/_lib/ea-renewal.js');
+  for(const disconnect of [false,true]){
+    const f=await renewalFixture();let release,started;
+    const waiting=new Promise(resolve=>{started=resolve;});
+    const client={refresh:async()=>{started();return new Promise(resolve=>{release=resolve;});}};
+    try{
+      const original=f.connection();const first=renewEaConnection(f.env,f.db,original,{client});
+      await waiting;
+      await assert.rejects(renewEaConnection(f.env,f.db,original,{client}),e=>e.code==='EA_RENEWAL_BUSY'&&e.retryable);
+      if(disconnect)f.sqlite.exec("UPDATE ea_direct_connections SET status='disconnected',credential_cipher=NULL WHERE id='conn'");
+      release({accessToken:'fresh',refreshToken:'fresh-refresh',expiresAt:new Date(Date.now()+3600000).toISOString()});
+      if(disconnect){await assert.rejects(first,e=>e.code==='EA_RECONNECT_REQUIRED');assert.equal(f.connection().credential_cipher,null);}
+      else{await first;await assert.rejects(renewEaConnection(f.env,f.db,original,{client}),e=>e.code==='EA_RENEWAL_BUSY');}
+    }finally{f.sqlite.close();}
+  }
+});
+
+test('maintenance skips running collections and revoked commissioner access, and retains transient failures for retry',async()=>{
+  const {maintainEaConnections}=await import('../../functions/_lib/ea-renewal.js');
+  const f=await renewalFixture(),original=globalThis.fetch;
+  try{
+    let requests=0;globalThis.fetch=async()=>{requests++;return Response.json({error:'temporarily_unavailable'},{status:503});};
+    f.sqlite.exec("UPDATE league_memberships SET active=0");
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'idle');
+    f.sqlite.exec("UPDATE league_memberships SET active=1");
+    f.sqlite.exec("INSERT INTO ea_direct_collection_jobs(id,league_id,connection_id,actor_id,session_id,mode,status,token_hash,expires_at) VALUES('job','a','conn','user-a','session-a','weekly','running','hash','2099-01-01')");
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'idle');assert.equal(requests,0);
+    f.sqlite.exec("UPDATE ea_direct_collection_jobs SET status='completed'");
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'deferred');
+    assert.equal(f.connection().status,'connected');assert.equal(f.connection().renewal_lease,null);
+    assert.ok(Date.parse(f.connection().next_renewal_at+'Z')>Date.now());
+    assert.equal((await maintainEaConnections(f.env,f.db)).status,'idle');assert.equal(requests,1);
+  }finally{globalThis.fetch=original;f.sqlite.close();}
+});
+
+test('permanent renewal failure immediately stops a collection and marks only its connection for reconnect',async()=>{
+  const f=await renewalFixture(),original=globalThis.fetch;
+  try{
+    const token='f'.repeat(64);let requests=0;
+    f.sqlite.prepare(`INSERT INTO ea_direct_collection_jobs(id,league_id,connection_id,actor_id,session_id,mode,status,token_hash,expires_at) VALUES('job','a','conn','user-a','session-a','weekly','running',?,'2099-01-01')`).run(await hashToken(token));
+    globalThis.fetch=async()=>{requests++;return Response.json({error:'invalid_request',error_description:'private-refresh'},{status:400});};
+    const ctx=()=>({params:{leagueSlug:'league-a'},env:f.env,request:new Request('https://franchisehq.app/api/leagues/league-a/ea-direct/collect-step',{method:'POST',headers:{'content-type':'application/json','x-franchisehq-ea-collection-token':token},body:JSON.stringify({id:'job',cursor:0})})});
+    const result=await (await stepPost(ctx())).json();
+    assert.equal(result.code,'EA_RECONNECT_REQUIRED');assert.equal(result.retryable,false);
+    const row=f.sqlite.prepare("SELECT * FROM ea_direct_collection_jobs WHERE id='job'").get();
+    assert.equal(row.status,'failed');assert.equal(row.state_cipher,null);assert.ok(row.completed_at);
+    assert.equal(f.connection().status,'reconnect-required');
+    assert.equal(publicEaJob(row).diagnostic.step,'token-refresh');
+    assert.doesNotMatch(JSON.stringify(publicEaJob(row)),/private-refresh|credential_cipher|old-access/);
+    await stepPost(ctx());assert.equal(requests,1);
+  }finally{globalThis.fetch=original;f.sqlite.close();}
+});

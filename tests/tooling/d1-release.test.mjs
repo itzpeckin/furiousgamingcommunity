@@ -46,9 +46,9 @@ test('only missing canonical migrations are planned', () => {
 
 test('canonical migration loading includes operational recovery evidence', async () => {
   const { contract, migrations } = await loadCanonicalMigrations();
-    assert.equal(contract.currentVersion, 56);
-    assert.equal(migrations.at(-1)?.version, 56);
-    assert.equal(migrations.at(-1)?.relativePath, 'migrations/0056_storage_retention.sql');
+    assert.equal(contract.currentVersion, 57);
+    assert.equal(migrations.at(-1)?.version, 57);
+    assert.equal(migrations.at(-1)?.relativePath, 'migrations/0057_ea_connection_renewal.sql');
   assert.equal(
     migrations.find(item => item.version === 43)?.relativePath,
     'migrations/0043_player_development_trait_observations.sql'

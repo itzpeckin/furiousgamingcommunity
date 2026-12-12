@@ -337,3 +337,12 @@ test('diagnostic reconstruction rejects arbitrary steps, status values and provi
   assert.equal(safeEaClientDiagnostic(error),null);
   assert.equal(safeEaClientDiagnostic({name:'EaClientError',diagnostic:{step:'franchise-list'}}),null);
 });
+
+test('rejected renewal stops with reconnect guidance; other invalid requests and configuration errors remain distinct',async()=>{
+  const {client}=fixture([()=>Response.json({error:'invalid_request',error_description:'private-token'},{status:400})]);
+  await assert.rejects(client.refresh(token),error=>error.code==='EA_RECONNECT_REQUIRED'&&!error.retryable&&safeEaClientDiagnostic(error).step==='token-refresh'&&!error.message.includes('private-token'));
+  const {client:exchange}=fixture([()=>Response.json({error:'invalid_request'},{status:400})]);
+  await assert.rejects(exchange.exchangeCode('code'),error=>error.code==='EA_REQUEST_FAILED'&&!error.retryable);
+  const {client:config}=fixture([()=>Response.json({error:'invalid_client'},{status:401})]);
+  await assert.rejects(config.refresh(token),error=>error.code==='EA_CONFIGURATION_ERROR'&&!error.retryable);
+});

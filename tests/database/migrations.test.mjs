@@ -127,7 +127,7 @@ test('the production-like legacy upgrade preserves identities and relationships'
       VALUES (?,?,?,?)`).run('league-future-test','Future League','FranchiseHQ','future-league');
     assert.equal(database.prepare(`SELECT COUNT(*) count FROM companion_league_export_endpoints
       WHERE league_id='league-future-test'`).get().count,1);
-    assert.equal(database.prepare('SELECT COUNT(*) count FROM schema_migrations').get().count, 56);
+    assert.equal(database.prepare('SELECT COUNT(*) count FROM schema_migrations').get().count, 57);
     const upgradedSession = database.prepare(`SELECT absolute_expires_at,last_rotated_at,recovery_mode
       FROM sessions WHERE id='session-upgrade-test'`).get();
     assert.ok(upgradedSession.absolute_expires_at);
@@ -275,7 +275,7 @@ test('request handlers do not create or alter database schema', async () => {
   assert.deepEqual(offenders, []);
 });
 
-test('runtime schema verification fails closed before version 55', async () => {
+test('runtime schema verification fails closed before version 57', async () => {
   let observedVersion = 17;
   const outdated = {
     prepare() {
@@ -314,8 +314,8 @@ test('runtime schema verification fails closed before version 55', async () => {
 
   const current = {
     prepare() {
-      return { first: async () => ({ version: 55, name: 'schedule_progress' }) };
+      return { first: async () => ({ version: 57, name: 'ea_connection_renewal' }) };
     }
   };
-  assert.equal((await requireDatabaseSchema(current)).version, 55);
+  assert.equal((await requireDatabaseSchema(current)).version, 57);
 });

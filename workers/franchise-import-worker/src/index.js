@@ -314,7 +314,10 @@ export class FranchiseEaCollectionWorkflow extends WorkflowEntrypoint{
     const invoke=async(body)=>{
       const response=await fetch(endpoint,{method:'POST',redirect:'manual',headers:{'content-type':'application/json','x-franchisehq-ea-collection-token':token},body:JSON.stringify({id,batchSize:4,...body}),signal:AbortSignal.timeout(120000)});
       const result=await response.json().catch(()=>({}));
-      if(!response.ok||!result.ok)throw new Error('EA collection step could not finish. Details are retained in the league connection panel.');
+      if(!response.ok||!result.ok){
+        const Failure=result.retryable===false&&response.status>=400&&response.status<500?NonRetryableError:Error;
+        throw new Failure('EA collection step could not finish. Details are retained in the league connection panel.');
+      }
       return result;
     };
     let cursor=0;

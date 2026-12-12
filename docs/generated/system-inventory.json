@@ -156,10 +156,12 @@
     ],
     "EA_CLIENT_SECRET": [
       "functions/_lib/ea-client.js",
-      "functions/_lib/ea-direct.js"
+      "functions/_lib/ea-direct.js",
+      "functions/_lib/ea-renewal.js"
     ],
     "EA_CREDENTIAL_KEY": [
-      "functions/_lib/ea-direct.js"
+      "functions/_lib/ea-direct.js",
+      "functions/_lib/ea-renewal.js"
     ],
     "EA_DIRECT_ACCESS_TOKEN": [
       "functions/api/leagues/[leagueSlug]/ea-direct/auth-status.js",
@@ -266,13 +268,13 @@
       ".example": 1,
       ".html": 10,
       ".jpg": 78,
-      ".js": 329,
+      ".js": 331,
       ".json": 8,
       ".jsonc": 4,
       ".md": 290,
       ".mjs": 79,
       ".png": 8,
-      ".sql": 59,
+      ".sql": 60,
       ".svg": 32,
       ".txt": 3,
       ".wasm": 1,
@@ -362,7 +364,7 @@
         "file": "tests/import/ea-capture.test.mjs"
       }
     ],
-    "total": 953
+    "total": 956
   },
   "frontend": {
     "assets": [
@@ -2014,10 +2016,16 @@
       "recordsLedger": true,
       "sha256": "91f9072a3144df1ce76affb0397b814e5d8e0ed7264dc22c8aa87f97242382b4",
       "version": "0056"
+    },
+    {
+      "file": "migrations/0057_ea_connection_renewal.sql",
+      "recordsLedger": true,
+      "sha256": "8c4f22d547ab63ec6bc8d26a56e28cc922aa5f644d55b870afdd18db3f22623e",
+      "version": "0057"
     }
   ],
   "product": "FranchiseHQ",
-  "release": "8.2.39",
+  "release": "8.2.40",
   "schemaVersion": 1,
   "scope": {
     "excludedPrefixes": [

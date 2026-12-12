@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
-  "release": "8.2.33",
+  "release": "8.2.40",
   "legacyArchiveDirectory": "migrations/legacy",
   "activeMigrationDirectory": "migrations",
   "firstCanonicalVersion": 18,
-  "currentVersion": 56,
+  "currentVersion": 57,
   "requiredTables": [
     "ea_direct_connections",
     "ea_direct_setups",
