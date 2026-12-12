@@ -238,3 +238,13 @@ test('rules validation preserves the commissioner editor category-section-rule s
     categories: [{ ...input.categories[0], sections: [input.categories[0].sections[0], input.categories[0].sections[0]] }]
   }), /Duplicate section id/);
 });
+
+test('failure telemetry retains actionable categories without raw errors or credentials',async()=>{
+  const {safeErrorDiagnostic}=await import('../../functions/_lib/error-diagnostics.js');
+  const error=Object.assign(new Error('private token https://private.invalid/secret'),{status:429,rateLimitScope:'in-flight',recoverySource:'discord'});
+  error.stack='Error: private token\n at call (functions/_lib/discord-api.js:42:7)';
+  assert.deepEqual(safeErrorDiagnostic(error),{category:'rate-limit',upstreamStatus:429,waitReason:'in-flight',source:'functions/_lib/discord-api.js:42:7'});
+  const diagnostic=safeErrorDiagnostic(new Error('D1_ERROR: no such column private-field in private-query'));
+  assert.deepEqual(diagnostic,{category:'database',databaseReason:'schema'});
+  assert.doesNotMatch(JSON.stringify(safeErrorDiagnostic(error))+JSON.stringify(diagnostic),/private|secret|token/);
+});

@@ -311,3 +311,20 @@ test('a complete previous/current Companion pair retains the empty new week with
   add(11,0);add(12,0);
   assert.equal(proveCurrentSchedulePeriod(analyses).period.week,9);
 });
+
+test('optional Discord capability throttling does not abort scanner work and successful lookups are cached',async()=>{
+  const f=await fixture(),original=globalThis.fetch;
+  try{
+    const cache=new Map();let lookups=0;
+    const env={...f.env,DB:f.db,DISCORD_CLIENT_ID:bot,COMPANION_EXPORT_META:{get:async k=>cache.get(k),put:async(k,v)=>cache.set(k,v)}};
+    globalThis.fetch=async(url,options)=>{
+      if(String(url).endsWith('/commands'))return Response.json({id:'100000000000000020'});
+      if(String(url).endsWith('/applications/@me')){if(++lookups===1)throw Object.assign(new Error('private-provider-text'),{status:429,recoverySource:'discord'});return Response.json({flags:1<<18});}
+      return f.fetchImpl(url,options);
+    };
+    const run=async()=> (await scannerPost({env,request:new Request('https://example.invalid/api/internal/coaching-scan',{method:'POST',headers:{'x-fhq-coaching-scanner':env.COACHING_SCANNER_SECRET}})})).json();
+    const first=await run();assert.equal(first.ok,true);assert.equal(first.metadataRecovery.code,'DISCORD_WAIT');assert.doesNotMatch(JSON.stringify(first),/private-provider-text/);
+    assert.equal((await run()).messageContentAvailable,true);
+    assert.equal((await run()).messageContentAvailable,true);assert.equal(lookups,2);
+  }finally{globalThis.fetch=original;f.sqlite.close();}
+});

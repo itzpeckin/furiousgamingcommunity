@@ -11,10 +11,10 @@ async function workflowWith(fetchImpl,className='FranchiseScheduleWorkflow') {
     .replace("export { DiscordPacing } from './discord-pacing.js';",'')
     .replaceAll('export class ','class ')
     .replace('export default{','const defaultWorker={');
-  const context=vm.createContext({fetch:fetchImpl,Response,TextEncoder,crypto,console,URL,Date});
+  const context=vm.createContext({fetch:fetchImpl,Response,TextEncoder,crypto,console,URL,Date,AbortSignal});
   vm.runInContext(`${script}\nglobalThis.ScheduleWorkflow=FranchiseScheduleWorkflow;
-    globalThis.ImportWorkflow=FranchiseImportWorkflow;`,context);
-  return new context[className==='FranchiseImportWorkflow'?'ImportWorkflow':'ScheduleWorkflow']();
+    globalThis.ImportWorkflow=FranchiseImportWorkflow;globalThis.EaWorkflow=FranchiseEaCollectionWorkflow;`,context);
+  return new context[className==='FranchiseEaCollectionWorkflow'?'EaWorkflow':className==='FranchiseImportWorkflow'?'ImportWorkflow':'ScheduleWorkflow']();
 }
 
 const event={payload:{leagueSlug:'fgc',origin:'https://franchisehq.app',
@@ -123,4 +123,21 @@ test('schedule Workflow durably waits for Discord then resumes without an import
   const result=await workflow.run(event,{...step,sleep:async(name,duration)=>sleeps.push({name,duration})});
   assert.equal(result.ok,true);assert.equal(calls,2);
   assert.deepEqual(sleeps,[{name:'discord-cooldown-1',duration:'6 seconds'}]);
+});
+
+
+test('EA workflow does not retry permanent renewal failures but retries temporary provider errors',async()=>{
+  for(const retryable of [false,true]){
+    let attempts=0,failed=0;
+    const workflow=await workflowWith(async(_url,options)=>{
+      if(JSON.parse(options.body).action==='fail'){failed++;return Response.json({ok:true});}
+      attempts++;return Response.json({ok:false,retryable},{status:424});
+    },'FranchiseEaCollectionWorkflow');
+    const retryStep={do:async(_name,options,work)=>{
+      const action=typeof options==='function'?options:work;
+      for(let n=0;;n++)try{return await action();}catch(e){if(e.constructor.name==='NonRetryableError'||n===3)throw e;}
+    }};
+    await assert.rejects(workflow.run({payload:{leagueSlug:'fgc',origin:'https://franchisehq.app',jobId:'eaj_00000000-0000-0000-0000-000000000000',collectionToken:'test-token'}},retryStep));
+    assert.equal(attempts,retryable?4:1);assert.equal(failed,1);
+  }
 });

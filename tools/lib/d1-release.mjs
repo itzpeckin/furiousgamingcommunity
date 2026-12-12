@@ -157,7 +157,8 @@ export async function loadCanonicalMigrations() {
       53: 'realtime_loadouts',
       54: 'schedule_thread_presentation',
       55: 'schedule_progress',
-      56: 'storage_retention'
+      56: 'storage_retention',
+      57: 'ea_connection_renewal'
     };
     const relativePath = `migrations/${prefix}_${names[version]}.sql`;
     const sql = await readText(relativePath);

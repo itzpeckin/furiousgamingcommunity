@@ -104,7 +104,7 @@
     const code = String(error.code || error.payload?.code || '');
     const status = Number(error.status || 0);
     const active = Boolean(collection && !terminalStatuses.has(collection.status));
-    const result = {code, operation, referenceId: error.payload?.referenceId || error.referenceId,
+    const result = {code, operation, referenceId: error.payload?.referenceId || error.referenceId, diagnostic:error.payload?.diagnostic || error.diagnostic,
       title: 'EA Direct needs attention', message: 'Check the connection status before trying this step again.',
       action: 'refresh', label: 'Check Connection'};
     // An FHQ HTTP 401 is not an EA authorization rejection (EA uses its own code).
@@ -118,7 +118,7 @@
       message: 'This sign-in setup is no longer valid. Start a fresh sign-in and use the return address from that new attempt.', action: 'begin', label: 'Restart EA Sign-in'};
     if (['INVALID_REDIRECT', 'INVALID_CODE'].includes(code)) return {...result, title: 'Paste the complete EA return address',
       message: 'After signing in on EA, copy the full localhost success address from that tab into EA return address, then select Continue Connection.', action: null};
-    if (['NOT_CONFIGURED', 'STORAGE_UNAVAILABLE', 'WORKER_UNAVAILABLE'].includes(code)) return {...result,
+    if (['NOT_CONFIGURED', 'EA_NOT_CONFIGURED', 'EA_CONFIGURATION_ERROR', 'STORAGE_UNAVAILABLE', 'WORKER_UNAVAILABLE'].includes(code)) return {...result,
       title: 'FHQ cannot start the EA collector', message: 'FHQ could not access its collection service or storage. If this continues, copy the support details for FHQ support. Reconnecting EA will not repair this problem.', action: 'refresh', label: 'Check Connection'};
     if (code === 'EA_SCHEDULE_IMPORT_FAILED') return {...result, title: 'Schedule collected; import needs attention',
       message: 'Your schedule export was collected. Check import status below before starting another export.', action: 'import-status', label: 'Check Import Status'};
@@ -152,28 +152,27 @@
     }
     if (code === 'PREVIEW_REQUIRED') return {...result, title: 'Prepare the season schedule',
       message: 'Use Import Season Schedule. Once the schedule is ready, collect the league update.', action: 'schedule', label: 'Go to Season Schedule'};
-    if (['COLLECTION_BUSY', 'SETUP_BUSY'].includes(code)) return {...result,
+    if (['COLLECTION_BUSY', 'SETUP_BUSY', 'EA_RENEWAL_BUSY'].includes(code)) return {...result,
       title: code === 'COLLECTION_BUSY' ? 'Collection already in progress' : 'EA sign-in already in progress',
       message: 'FHQ is already processing this step. Check its progress before trying again.',
       severity: 'status', action: active ? 'check-collection' : 'refresh', label: active ? 'Check Collection' : 'Check Connection'};
-    if (active && operation === 'collection' && ['EA_TEMPORARILY_UNAVAILABLE', 'EA_CONNECTION_FAILED', 'EA_TIMEOUT', 'EA_REQUEST_FAILED'].includes(code)) return {...result,
+    if (active && operation === 'collection' && (['EA_TEMPORARILY_UNAVAILABLE', 'EA_CONNECTION_FAILED', 'EA_TIMEOUT'].includes(code)||(code==='EA_REQUEST_FAILED'&&error.retryable===true))) return {...result,
       title: 'Collection is retrying this step',
       message: 'FHQ hit a temporary problem with this collection step and is retrying it. Progress will update automatically. Your existing league data is unchanged.',
       severity: 'status', action: 'check-collection', label: 'Check Collection'};
     const stopped = collection?.status === 'failed' && operation === 'collection';
-    if ((stopped || operation === 'start') && ['EA_REQUEST_FAILED','EA_MADDEN_SESSION_REJECTED'].includes(code)) return {...result,
-      title: 'EA did not complete the export',
-      message: 'Sign out of EA Direct using Disconnect EA Account, sign back in with Connect EA Account, select the same franchise, then run Collect League Data again.',
-      action:state?.status === 'connected'?'disconnect':'begin',label:state?.status === 'connected'?'Disconnect EA Account':'Connect EA Account'};
+    if ((stopped || operation === 'start') && code==='EA_REQUEST_FAILED') return {...result,
+      title:'EA rejected this request', message:safeMessage(error.message||'EA rejected this step. Copy the support details so FHQ support can check the failed request.'),
+      action:'refresh',label:'Check Connection'};
     if (['EA_MADDEN_SESSION_REJECTED', 'EA_TEMPORARILY_UNAVAILABLE'].includes(code)) return {...result,
       title: code === 'EA_MADDEN_SESSION_REJECTED' ? 'Madden could not open the data session' : 'EA did not complete this data request',
-      message: active ? 'The collection is still running. Check its progress before starting another attempt.' : 'EA was temporarily unavailable. Try the collection again. If it fails again, sign out of EA Direct and sign back in before collecting.',
+      message: active ? 'The collection is still running. Check its progress before starting another attempt.' : 'EA was temporarily unavailable. Try the collection again. If it repeats, copy the support details for FHQ support. Keep your current EA connection.',
       action: active ? 'check-collection' : collection ? 'retry-collection' : 'refresh', label: active ? 'Check Collection' : collection ? 'Try Collection Again' : 'Check Connection'};
     if (operation === 'monitor' || operation === 'start') return {...result,
       title: 'Collection status is unavailable', message: 'FHQ cannot confirm collection progress right now. The collection may still be running. Check its status before reconnecting or starting another export.',
       checkRequired: true, action: collection?.id ? 'check-collection' : 'refresh', label: collection?.id ? 'Check Collection' : 'Check Collection Status'};
     if (collection && terminalStatuses.has(collection.status)) return {...result, title: 'Collection stopped',
-      message: 'The export stopped before it completed. Try the collection again. If it fails again, sign out of EA Direct, sign back in, then run Collect League Data.', action: 'retry-collection', label: 'Try Collection Again'};
+      message: 'The export stopped before it completed. Check the error details, then try the collection again. If it repeats, copy the support details for FHQ support.', action: 'retry-collection', label: 'Try Collection Again'};
     if (code) result.message = safeMessage(error.message);
     return result;
   }
@@ -184,16 +183,19 @@
   }
 
   function currentProblem() {
-    return problem || (collection?.code || collection?.status === 'failed' ? recovery(collection, 'collection') : null)
-      || (state?.status === 'reconnect-required' ? recovery({code:'EA_RECONNECT_REQUIRED'}) : null);
+    if(state?.status==='reconnect-required')return recovery({code:'EA_RECONNECT_REQUIRED',
+      diagnostic:collection?.diagnostic,referenceId:collection?.id});
+    return problem || (collection?.code || collection?.status === 'failed' ? recovery(collection, 'collection') : null);
   }
 
   function supportDetails(issue = currentProblem()) {
     // Only identifiers and known states, never the API payload or EA return address.
     const safeId = value => /^[a-zA-Z0-9_.:-]{1,150}$/.test(String(value || '')) ? value : 'Unavailable';
+    const provider=issue?.diagnostic;
+    const providerDetails=provider?`\nFailed step: ${safeId(provider.step)}\nEA HTTP status: ${safeId(provider.httpStatus)}\nEA response code: ${safeId(provider.providerCode)}`:'';
     const diagnostic=issue?.seasonDiagnostic;
     const seasonDetails=diagnostic?`\nPrepared season: ${safeId(diagnostic.preparedYear)}\nEA reported season: ${safeId(diagnostic.reportedYear)}\nEA phase: ${safeId(diagnostic.stage)}\nEA week: ${safeId(diagnostic.week)}\nSeason check: ${safeId(diagnostic.reason)}`:'';
-    return `League: ${safeId(context)}\nIssue: ${safeId(issue?.code)}\nStep: ${safeId(issue?.operation)}\nCollection: ${safeId(collection?.id)}\nStatus: ${safeId(collection?.status)}\nReference: ${safeId(issue?.referenceId)}${seasonDetails}\nChecked: ${new Date().toISOString()}`;
+    return `League: ${safeId(context)}\nIssue: ${safeId(issue?.code)}\nStep: ${safeId(issue?.operation)}\nCollection: ${safeId(collection?.id)}\nStatus: ${safeId(collection?.status)}\nReference: ${safeId(issue?.referenceId)}${providerDetails}${seasonDetails}\nChecked: ${new Date().toISOString()}`;
   }
 
   function recoveryMarkup() {

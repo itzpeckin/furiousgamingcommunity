@@ -138,10 +138,14 @@ async function messageAuth(session, cryptoImpl) {
   return { authData: base64(packed), authCode: base64(digest), authType: 17039361 };
 }
 
-function providerError(value, status = 502) {
+function providerError(value, status = 502, step = null) {
   const description = [value?.error?.errorname, value?.error, value?.error_description, value?.message, value?.responseInfo?.value?.message, value?.error?.errordf?.errorString, value?.error?.errortdf?.errorString].filter(part => typeof part === 'string').join(' ').toUpperCase();
   let error;
-  if (status === 401 || /INVALID_GRANT|INVALID_TOKEN|AUTH_REQUIRED|INVALID_SESSION|SESSION_EXPIRED|AUTHENTICATION_REQUIRED/.test(description)) {
+  if (step === 'token-refresh' && status === 400 && providerCode(value?.error) === 'INVALID_REQUEST') {
+    error = new EaClientError('EA_RECONNECT_REQUIRED', 'EA rejected the saved connection renewal. Sign in to EA again to restore collection.', { status: 401 });
+  } else if (/INVALID_CLIENT|UNAUTHORIZED_CLIENT|UNSUPPORTED_GRANT_TYPE/.test(description)) {
+    error = new EaClientError('EA_CONFIGURATION_ERROR', 'EA rejected the application configuration. Contact FHQ support; reconnecting your account will not fix this.', {status: 424});
+  } else if (status === 401 || /INVALID_GRANT|INVALID_TOKEN|AUTH_REQUIRED|INVALID_SESSION|SESSION_EXPIRED|AUTHENTICATION_REQUIRED/.test(description)) {
     error = new EaClientError('EA_RECONNECT_REQUIRED', 'EA needs you to reconnect your account.', { status: 401 });
   } else if (status === 429 || /TIMEOUT|BUSY|HIGH SERVER LOAD|MODE.*DISABLED|UNAVAILABLE|RATE_LIMIT/.test(description)) {
     error = new EaClientError('EA_TEMPORARILY_UNAVAILABLE', 'EA could not provide this data right now. Try again later.', { status: 503, retryable: true });
@@ -233,10 +237,10 @@ export function createEaClient(env, { fetchImpl = fetch, cryptoImpl = crypto, ti
         try { failure = await boundedJson(response); } catch (error) {
           if (error.code === 'EA_RESPONSE_TOO_LARGE' || controller.signal.aborted) throw error;
         }
-        throw providerError(failure, response.status);
+        throw providerError(failure, response.status, step);
       }
       const result = await boundedJson(response);
-      if (result.error || result.success === false || result.responseInfo?.value?.success === false) throw providerError(result);
+      if (result.error || result.success === false || result.responseInfo?.value?.success === false) throw providerError(result, response.status, step);
       if (validate) validate(result);
       return result;
     } catch (error) {

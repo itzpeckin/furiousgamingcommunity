@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "product": "FranchiseHQ",
+  "version": "8.2.40",
+  "releaseType": "production-reliability",
+  "status": "implementation-authorized",
+  "sourceBaseline": {
+    "tag": "rollback-pre-8.2.40",
+    "commit": "d35666843b71139bb8abb5e02917b8039e512cb9"
+  },
+  "implementationBranch": "codex/production-reliability-20261212",
+  "knownInheritedIssues": [],
+  "production": {
+    "authorized": true,
+    "deployed": false,
+    "authorization": "Owner explicitly requested investigation, fixes, merge, and production launch.",
+    "currentRelease": "8.2.39",
+    "candidateRelease": "8.2.40",
+    "currentMigration": 56,
+    "candidateMigration": 57
+  },
+  "requiredArtifacts": [
+    "releases/8.2.40/release-record.md",
+    "releases/8.2.40/validation-evidence.json"
+  ]
+}

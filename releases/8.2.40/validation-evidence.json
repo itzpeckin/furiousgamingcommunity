@@ -1,0 +1,48 @@
+{
+  "schemaVersion": 1,
+  "version": "8.2.40",
+  "status": "implementation-authorized",
+  "productionChanged": false,
+  "dataChanged": false,
+  "credentialsChanged": false,
+  "baselineGate": {
+    "status": "passed",
+    "unregisteredFailures": 0
+  },
+  "checks": {
+    "targetedRegression": {
+      "passed": true,
+      "tests": 162,
+      "failed": 0
+    },
+    "strictMigration": {
+      "passed": true,
+      "expectedFailure": false,
+      "migrationVersion": 57,
+      "canonicalMigrations": 40,
+      "requiredTables": 142
+    },
+    "strictQuality": {
+      "passed": true,
+      "tests": 755,
+      "failed": 0,
+      "command": "npm run check:strict"
+    }
+  },
+  "diagnosis": {
+    "collection": "Eight failed and two cancelled renewal attempts in the last 14 days; all returned token-refresh HTTP 400 INVALID_REQUEST before data collection. Ten collections completed. Existing renewal works during regular use; longer idle gaps precede rejection. Exact provider expiry lifetime is not exposed in retained records.",
+    "scanner": "Live tail reproduced an internal scanner HTTP 500 in 50ms between successful scans. Optional uncaught application metadata/pacing path identified and isolated.",
+    "credentialRecovery": "Already-rejected EA grants cannot be restored without a fresh EA sign-in."
+  },
+  "beforeDeployment": {
+    "schemaVersion": 56,
+    "foreignKeyViolations": 0,
+    "protectedDataVerified": true,
+    "recoveryBookmarkCaptured": true
+  },
+  "stagingMigration": {
+    "applied": true,
+    "version": 57,
+    "foreignKeyViolations": 0
+  }
+}

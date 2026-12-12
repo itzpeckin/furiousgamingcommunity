@@ -1,4 +1,4 @@
-export const REQUIRED_DATABASE_VERSION = 55;
+export const REQUIRED_DATABASE_VERSION = 57;
 
 const checks = new WeakMap();
 

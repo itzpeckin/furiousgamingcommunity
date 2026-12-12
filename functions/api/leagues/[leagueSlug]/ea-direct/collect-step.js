@@ -1,3 +1,4 @@
+import { renewEaConnection } from '../../../../_lib/ea-renewal.js';
 /* FHQ_BUILD: 8.0.10 */
 import { database, normalizeLeagueSlug, resolveLeague, json } from '../../../../_lib/cloud-platform.js';
 import { hashToken } from '../../../../_lib/auth.js';
@@ -48,12 +49,9 @@ export async function onRequestPost(context){
     stage='open-credential';
     let credential=await openEa(context.env,connectionScope(connection),connection.credential_cipher);
     const state=job.state_cipher?await openEa(context.env,jobScope(job),job.state_cipher):{};
-    if(Date.parse(credential.expiresAt)-Date.now()<5*60*1000){
+    if(!Number.isFinite(Date.parse(credential.expiresAt))||Date.parse(credential.expiresAt)-Date.now()<=5*60*1000){
       stage='refresh-credential';
-      credential=await client.refresh(credential);
-      const updated=await db.prepare(`UPDATE ea_direct_connections SET credential_cipher=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND league_id=? AND status='connected'`)
-        .bind(await sealEa(context.env,connectionScope(connection),credential),connection.id,league.id).run();
-      if(!Number(updated.meta?.changes))fail('EA_RECONNECT_REQUIRED','The EA connection changed.');
+      ({token:credential}=await renewEaConnection(context.env,db,connection,{client}));
       state.session=null;
     }
     stage='collect-data';
@@ -77,11 +75,11 @@ export async function onRequestPost(context){
     if(job&&db){
       if(job.mode==='yearly')await db.prepare(`UPDATE ea_direct_collection_jobs SET message=?,error_code=?,updated_at=CURRENT_TIMESTAMP
         WHERE id=? AND league_id=? AND status='completed'`).bind('The schedule was collected but automatic publication could not start. Refresh and select Import Latest Export.','EA_SCHEDULE_IMPORT_FAILED',job.id,job.league_id).run();
-      const stopped=['EA_SEASON_MISMATCH','EA_CAPTURE_UNAVAILABLE'].includes(safe.code);
+      const stopped=!safe.retryable && safe.code!=='COLLECTION_BUSY';
       // Retain bounded diagnostics after a successful retry. Never retain raw
       // errors, provider payloads, URLs, headers, or credentials.
       const retryHistory=[...(Array.isArray(previousResult.retryHistory)?previousResult.retryHistory:[]),{
-        at:new Date().toISOString(),checkpoint:Number(job.cursor),stage,code:safe.code,
+        at:new Date().toISOString(),checkpoint:Number(job.cursor),stage,code:safe.code,retryable:safe.retryable,
         ...(safe.diagnostic?{provider:safe.diagnostic}:{})
       }].slice(-8);
       const retained={...previousResult,retryHistory,
@@ -93,7 +91,7 @@ export async function onRequestPost(context){
         completed_at=CASE WHEN ? THEN CURRENT_TIMESTAMP ELSE completed_at END,updated_at=CURRENT_TIMESTAMP
         WHERE id=? AND league_id=? AND lock_until=? AND status='running'`)
         .bind(safe.message,safe.code,JSON.stringify(retained),stopped?1:0,stopped?1:0,stopped?1:0,job.id,job.league_id,lock||'').run();
-      if(safe.code==='EA_RECONNECT_REQUIRED')await db.prepare(`UPDATE ea_direct_connections SET status='reconnect-required',updated_at=CURRENT_TIMESTAMP WHERE id=? AND status='connected'`).bind(job.connection_id).run();
+      if(safe.code==='EA_RECONNECT_REQUIRED')await db.prepare(`UPDATE ea_direct_connections SET status='reconnect-required',updated_at=CURRENT_TIMESTAMP WHERE id=? AND league_id=? AND status='connected'`).bind(job.connection_id,job.league_id).run();
     }
     return eaErrorResponse(error);
   }
